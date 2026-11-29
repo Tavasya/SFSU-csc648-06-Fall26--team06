@@ -108,29 +108,6 @@ export default function Page() {
         />
     );
 
-    
-    // expose global functions to be called by Unity
-    useEffect(() => {
-
-        // called when user clicks on avatar
-        window.openUserProfile = function(userId) {
-            console.log("Browser received id: ", userId);
-            // TODO: Implement navigation to the user's profile page
-        }
-
-        // called when unity finishes rendering 3d room scan
-        window.onRSVPReady = function() {
-            console.log("ready to send rsvp data")
-            SendRSVPToUnity()
-        }
-
-        return () => {
-            // clean up the global function when the component unmounts
-            delete window.openUserProfile;
-            delete window.onRSVPReady;
-        }
-    }, []);
-
 
     // Sends RSVP data to Unity
     async function SendRSVPToUnity() {
@@ -138,6 +115,8 @@ export default function Page() {
             console.error('Unity instance is not ready yet')
             return;
         }
+
+        if (eventId == null) return;
 
         // Get RSVP data from the API
         const response = await fetch(`/api/rooms/${params.roomId}/${eventId}`);
@@ -151,6 +130,27 @@ export default function Page() {
         unityInstanceRef.current.SendMessage("RSVP Spawner", "SpawnRSVPs", JSON.stringify(data.body));
     }
 
+
+    // expose global functions to be called by Unity
+    useEffect(() => {
+
+        // called when user clicks on avatar
+        window.openUserProfile = function(userId) {
+            // console.log("Browser received id: ", userId);
+            // TODO: Implement navigation to the user's profile page
+        }
+
+        // called when unity finishes rendering 3d room scan
+        window.onRSVPReady = function() {
+            SendRSVPToUnity()
+        }
+
+        return () => {
+            // clean up the global function when the component unmounts
+            delete window.openUserProfile;
+            delete window.onRSVPReady;
+        }
+    }, []);
 
     return (
         <main style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center'}}>

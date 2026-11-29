@@ -6,9 +6,7 @@ import { createClient } from "@/lib/supabase/server";
   User-created avatars are instantiated in the unity instance
 */
 export async function GET(request, { params }) {
-
   try {
-
     const db = await createClient();
     const {eventId, roomId} = await params;
 
@@ -17,8 +15,8 @@ export async function GET(request, { params }) {
       .from("events")
       .select("host_id")
       .eq("id", eventId)
-      .single()
-    
+      .single();
+
     if (hostError) {
       console.error(hostError);
       return new Response(
@@ -29,15 +27,6 @@ export async function GET(request, { params }) {
           status: 500
         }
       );
-    }
-
-    // create hostData object for response
-    const hostCustom = await GetCustomizationObject(hostData.host_id, db);
-    const host = {
-      id : hostData.host_id,
-      username : "Host",
-      profilePictureUrl : "Placeholder",
-      customization : hostCustom
     }
 
     // Fetch the RSVPs for the event from the database
@@ -59,54 +48,60 @@ export async function GET(request, { params }) {
       );
     } 
 
-    // Return the RSVP data as JSON
-    const rsvps = await Promise.all(
-      eventRsvps.map(async rsvp => {
-        const customization = await GetCustomizationObject(rsvp.user_id, db)
+    // Load customizations for the host and all RSVP'd users in one query
+    const userIds = [...new Set([
+      hostData.host_id,
+      ...eventRsvps.map(rsvp => rsvp.user_id)
+    ])];
+    const customizations = await GetCustomizationMap(userIds, db);
 
-        return {
-          id: rsvp.user_id,
-          username: `User ${rsvp.user_id}`, // Placeholder username
-          profilePictureUrl: `placeholder url`, // Placeholder profile picture URL,
-          customization : customization
-        }
+    const host = {
+      id: hostData.host_id,
+      username: "Host",
+      profilePictureUrl: "Placeholder",
+      customization: customizations.get(hostData.host_id) ?? null
+    };
 
-      })
-    );
+    const rsvps = eventRsvps.map(rsvp => ({
+      id: rsvp.user_id,
+      username: `User ${rsvp.user_id}`, // Placeholder username
+      profilePictureUrl: `placeholder url`, // Placeholder profile picture URL
+      customization: customizations.get(rsvp.user_id) ?? null
+    }));
 
-    // Return the RSVP data as JSON
     const body = {
-      hostData : host,
-      rsvps : rsvps
-    }
+      hostData: host,
+      rsvps: rsvps
+    };
     return new Response(
-      JSON.stringify({body}),
+      JSON.stringify({ body }),
       {
         status: 200,
-        headers: {
-          "Content-Type": "application/json"
-        }
+        headers: { "Content-Type": "application/json" }
       }
     );
-
   } catch (err) {
-
-    // Return Error
+    console.error(err);
     return new Response(
-      JSON.stringify({
-        error: "Internal Server Error"
-      }),
-      {
-        status: 500
-      }
+      JSON.stringify({ error: "Internal Server Error" }),
+      { status: 500 }
     );
   }
 }
 
-async function GetCustomizationObject(userID, database) {
-  const { data : customization, error :customizationError} = await database 
-    .from('student_avatar')
+/*
+  loads avatar customizations for many users in a single query.
+  returns a map of customization object
+  users with no avatar row arent included
+*/
+async function GetCustomizationMap(userIds, database) {
+  const map = new Map();
+  if (!userIds || userIds.length === 0) return map;
+
+  const { data: rows, error } = await database
+    .from("student_avatar")
     .select(`
+      user_id,
       gender,
       hair:colors!student_avatar_hair_color_fkey (
         name
@@ -118,19 +113,24 @@ async function GetCustomizationObject(userID, database) {
         name
       )
     `)
-    .eq('user_id', userID);
-  
-    if (customizationError || customization.length <= 0) {
-      console.error(customizationError)
-      return null;
-    }
+    .in("user_id", userIds);
 
-    const obj = {
-      gender : customization[0].gender,
-      skinColor : customization[0].skin?.name,
-      hairColor : customization[0].hair?.name,
-      outfitColor: customization[0].outfit?.name
-    }
+  if (error) {
+    console.error(error);
+    return map;
+  }
 
-    return obj
+  for (const row of rows) {
+    // Keep the first row per user, matching the original customization[0] behavior
+    if (map.has(row.user_id)) continue;
+
+    map.set(row.user_id, {
+      gender: row.gender,
+      skinColor: row.skin?.name,
+      hairColor: row.hair?.name,
+      outfitColor: row.outfit?.name
+    });
+  }
+
+  return map;
 }
