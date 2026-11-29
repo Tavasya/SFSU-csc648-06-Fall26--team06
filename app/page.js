@@ -39,6 +39,8 @@ import SiteHeader from "@/components/gatoraid/SiteHeader";
 import SiteFooter from "@/components/gatoraid/SiteFooter";
 import HomeMap from "@/components/home/HomeMap";
 import RoomPreview from "@/components/home/RoomPreview";
+import ScrollReveal from "@/components/home/ScrollReveal";
+import HeroCircles from "@/components/home/HeroCircles";
 import { loadMapEvents } from "@/lib/map/page-data";
 import {
   bannerFor,
@@ -224,8 +226,10 @@ export default async function Home() {
       <SiteHeader />
 
       <main>
+        <ScrollReveal />
         {/* Hero */}
         <section className="home-hero">
+          <HeroCircles />
           <div className="site-wrap home-hero-grid">
             <div>
               <p className="home-eyebrow">

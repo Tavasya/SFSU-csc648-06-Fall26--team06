@@ -124,7 +124,7 @@ export default async function Page() {
       )}
       {host && <section className="ga-card" style={{ marginTop: 24 }}>
         <h2>Attendee demographics</h2>
-        <p className="ga-muted">Based on attending RSVPs and optional profile details. Small groups are hidden to protect privacy.</p>
+        <p className="ga-muted">Based on unique students attending any of your events and their optional profile details. At least five attendees and five responses in each group are required; percentages cover shown responses only.</p>
         {demographics.length ? ["Academic year", "Major"].map((dimension) => {
           const rows = demographics.filter((row) => row.dimension === dimension);
           const total = rows.reduce((sum, row) => sum + Number(row.count), 0);

@@ -60,7 +60,7 @@ function ProfileForm({ data }) {
     <form onSubmit={save} className="profile-form">
       <fieldset disabled={busy} className="ga-card profile-details">
         <legend>Profile details</legend>
-        <p className="ga-muted">Your academic details and gender are optional. Your profile is private to your account.</p>
+        <p className="ga-muted">Your academic details and gender are optional. Academic year and major may be included in privacy-protected host statistics when you RSVP attending.</p>
         <div className="profile-fields">
           <label>Name<input autoComplete="name" required maxLength={80} value={profile.display_name} onChange={(e) => change("display_name", e.target.value)} /></label>
           <label>Email<input type="email" value={data.email} readOnly aria-describedby="profile-email-help" />
@@ -79,7 +79,7 @@ function ProfileForm({ data }) {
         <p className="ga-muted">Make your avatar your own. Save your profile to keep your choices.</p>
         <div className="avatar-customizer">
           <div className="avatar-stage"><span className="avatar-stage-caption">Live preview · drag to rotate</span>
-            <AvatarPreview skin={profile.avatar_skin_color} hair={profile.avatar_hair_color} shirt={profile.avatar_shirt_color} presentation={profile.avatar_presentation} />
+            <AvatarPreview skin={profile.avatar_skin_color} hair={profile.avatar_hair_color} shirt={profile.avatar_shirt_color} pants={profile.avatar_pants_color} presentation={profile.avatar_presentation} />
           </div>
           <div className="avatar-options">
             <fieldset className="avatar-option-group"><legend>Gender presentation</legend>
@@ -90,7 +90,8 @@ function ProfileForm({ data }) {
             </fieldset>
             {[["avatar_skin_color", "Skin tone", ["Light porcelain", "Light", "Medium", "Tan", "Brown", "Deep brown"]],
               ["avatar_hair_color", "Hair color", ["Black", "Brown", "Light brown", "Blonde", "Purple"]],
-              ["avatar_shirt_color", "Outfit color", ["Purple", "Gold", "Blue", "Green", "Red", "Black"]]].map(([field, label, names]) => {
+              ["avatar_shirt_color", "Top color", ["Purple", "Gold", "Blue", "Green", "Red", "Black", "White", "Orange", "Pink", "Teal", "Gray", "Brown"]],
+              ["avatar_pants_color", "Pants color", ["Black", "Purple", "Gold", "Blue", "Green", "Red", "White", "Orange", "Pink", "Teal", "Gray", "Brown"]]].map(([field, label, names]) => {
                 // Keep a previously saved color selectable even if it predates the Figma palette.
                 const colors = AVATAR_COLORS[field].includes(profile[field]) ? AVATAR_COLORS[field] : [profile[field], ...AVATAR_COLORS[field]];
                 return <fieldset className="avatar-option-group" key={field}><legend>{label}</legend>
