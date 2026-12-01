@@ -9,6 +9,7 @@ import EventDetails from "@/components/gatoraid/EventDetails";
 import { loadHostNames, loadRoomScans } from "@/lib/map/page-data";
 import { buildLocationLookup, placeForLocation } from "@/lib/map/events";
 import { toCampusPlaces } from "@/lib/map/places";
+import { canMarkAttended } from "@/lib/student/validation";
 /**
  * Load a published event, map location and scans; render not-found for unavailable events.
  * @function Page
@@ -63,6 +64,7 @@ export default async function Page({ params, searchParams }) {
       rooms={rooms}
       places={places}
       from={from}
+      past={canMarkAttended(event)}
     />
   );
 }

@@ -4,7 +4,7 @@
  */
 "use client";
 
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { useParams, useSearchParams } from 'next/navigation';
 
 
@@ -16,6 +16,10 @@ import { useParams, useSearchParams } from 'next/navigation';
  * @returns {React.ReactElement} Rendered component tree.
  */
 export default function Page() {
+    return <Suspense fallback={<p>Loading room…</p>}><RoomPage /></Suspense>;
+}
+
+function RoomPage() {
 
     const canvasRef = useRef(null)
     const unityInstanceRef = useRef(null)
@@ -109,7 +113,8 @@ export default function Page() {
     );
 
 
-    // Sends RSVP data to Unity
+    // Register the callback with the current room and event.
+    useEffect(() => {
     async function SendRSVPToUnity() {
         if (!unityInstanceRef.current) {
             console.error('Unity instance is not ready yet')
@@ -131,8 +136,7 @@ export default function Page() {
     }
 
 
-    // expose global functions to be called by Unity
-    useEffect(() => {
+    // Expose global functions called by Unity.
 
         // called when user clicks on avatar
         window.openUserProfile = function(userId) {
@@ -142,7 +146,7 @@ export default function Page() {
 
         // called when unity finishes rendering 3d room scan
         window.onRSVPReady = function() {
-            SendRSVPToUnity()
+            SendRSVPToUnity().catch((error) => console.error("Could not load attendees:", error))
         }
 
         return () => {
@@ -150,7 +154,7 @@ export default function Page() {
             delete window.openUserProfile;
             delete window.onRSVPReady;
         }
-    }, []);
+    }, [eventId, params.roomId]);
 
     return (
         <main style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center'}}>

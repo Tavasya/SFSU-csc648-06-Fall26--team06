@@ -43,6 +43,8 @@ import SiteHeader from "@/components/gatoraid/SiteHeader";
 import SiteFooter from "@/components/gatoraid/SiteFooter";
 import HomeMap from "@/components/home/HomeMap";
 import RoomPreview from "@/components/home/RoomPreview";
+import ScrollReveal from "@/components/home/ScrollReveal";
+import HeroCircles from "@/components/home/HeroCircles";
 import { loadMapEvents } from "@/lib/map/page-data";
 import { QUICK_LINKS, homeEventCard, pickHomeEvents } from "@/lib/home/home";
 import { bannerFor, bannerStyle } from "@/lib/events/banner";
@@ -137,7 +139,7 @@ const VALUES = [
   {
     Icon: Lock,
     title: "Private by default",
-    text: "Your saves and RSVPs are yours. Hosts see counts, never names.",
+    text: "Your plans stay private. You choose whether to connect with other attendees.",
   },
   {
     Icon: Megaphone,
@@ -163,17 +165,19 @@ async function loadEvents() {
       .eq("publication_status", "published")
       .eq("status", "active")
       .gte("end_date_time", now.toISOString())
-      .order("start_date_time")
-      .limit(24);
+      .order("start_date_time");
     if (user) eventsQuery = eventsQuery.neq("host_id", user.id);
-    const [{ data: events, error }, { data: categories }] =
+    const [{ data: events, error }, { data: categories }, popularity] =
       await Promise.all([
         eventsQuery,
         db.from("categories").select("id, name"),
+        db.rpc("popular_events"),
       ]);
     if (error) throw error;
+    const scores = new Map((popularity.data || []).map((row) => [row.event_id, Number(row.score)]));
 
-    return { ...pickHomeEvents(events, now), categories: categories ?? [] };
+    return { ...pickHomeEvents(events, now), categories: categories ?? [],
+      popular: popularity.error ? [] : [...events].sort((a, b) => (scores.get(b.id) ?? 0) - (scores.get(a.id) ?? 0)).slice(0, SHOWN) };
   } catch (error) {
     console.warn("Homepage events unavailable:", error.message);
     return { events: [], isThisWeek: true, categories: [] };
@@ -198,7 +202,7 @@ async function loadMap() {
  * @returns {Promise<React.ReactElement>} Rendered component tree.
  */
 export default async function Home() {
-  const [{ events, isThisWeek, categories }, map] = await Promise.all([
+  const [{ events, isThisWeek, categories, popular = [] }, map] = await Promise.all([
     loadEvents(),
     loadMap(),
   ]);
@@ -208,8 +212,10 @@ export default async function Home() {
       <SiteHeader />
 
       <main>
+        <ScrollReveal />
         {/* Hero */}
         <section className="home-hero">
+          <HeroCircles />
           <div className="site-wrap home-hero-grid">
             <div>
               <p className="home-eyebrow">
@@ -357,6 +363,11 @@ export default async function Home() {
         </section>
 
         {/* Real events */}
+        {popular.length > 0 && <section className="home-section"><div className="site-wrap">
+          <div className="home-events-head"><div><p className="home-eyebrow">Discover campus</p><h2>Popular on campus</h2>
+            <p>Ranked by saves and RSVPs.</p></div><Link className="home-link" href="/events">Explore and sort events <ArrowRight size={15} /></Link></div>
+          <div className="home-events">{popular.map((event) => <EventCard key={event.id} event={event} categories={categories} />)}</div>
+        </div></section>}
         <section className="home-section">
           <div className="site-wrap">
             <div className="home-events-head">

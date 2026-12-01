@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
 import { Moon, Sun, UserRound } from "lucide-react";
-import { ACADEMIC_YEARS, GENDERS } from "@/lib/student/profile";
+import { ACADEMIC_YEARS, GENDERS, AVATAR_COLORS, AVATAR_PRESENTATIONS } from "@/lib/student/profile";
 import { studentRequest, useStudentData } from "./useStudentData";
 import DataState from "./DataState";
 import Interests from "./Interests";
+import AvatarPreview from "./AvatarPreview";
 import "./profile.css";
 
 function subscribeTheme(callback) {
@@ -59,7 +60,7 @@ function ProfileForm({ data }) {
     <form onSubmit={save} className="profile-form">
       <fieldset disabled={busy} className="ga-card profile-details">
         <legend>Profile details</legend>
-        <p className="ga-muted">Your academic details and gender are optional. Your profile is private to your account.</p>
+        <p className="ga-muted">Your academic details and gender are optional. Academic year and major may be included in privacy-protected host statistics when you RSVP attending.</p>
         <div className="profile-fields">
           <label>Name<input autoComplete="name" required maxLength={80} value={profile.display_name} onChange={(e) => change("display_name", e.target.value)} /></label>
           <label>Email<input type="email" value={data.email} readOnly aria-describedby="profile-email-help" />
@@ -72,6 +73,43 @@ function ProfileForm({ data }) {
             <option value="">Choose an option (optional)</option>{GENDERS.map((gender) => <option key={gender}>{gender}</option>)}
           </select></label>
         </div>
+      </fieldset>
+      <fieldset disabled={busy} className="ga-card profile-avatar-settings">
+        <legend>Create your 3D avatar</legend>
+        <p className="ga-muted">Make your avatar your own. Save your profile to keep your choices.</p>
+        <div className="avatar-customizer">
+          <div className="avatar-stage"><span className="avatar-stage-caption">Live preview · drag to rotate</span>
+            <AvatarPreview skin={profile.avatar_skin_color} hair={profile.avatar_hair_color} shirt={profile.avatar_shirt_color} pants={profile.avatar_pants_color} presentation={profile.avatar_presentation} />
+          </div>
+          <div className="avatar-options">
+            <fieldset className="avatar-option-group"><legend>Gender presentation</legend>
+              <p className="ga-muted">Sets your avatar&apos;s body shape. You can change it anytime.</p>
+              <div className="avatar-segments">{AVATAR_PRESENTATIONS.map((value) => <label key={value}>
+                <input type="radio" name="avatar_presentation" value={value} checked={profile.avatar_presentation === value} onChange={() => change("avatar_presentation", value)} />
+                <span>{value}</span></label>)}</div>
+            </fieldset>
+            {[["avatar_skin_color", "Skin tone", ["Light porcelain", "Light", "Medium", "Tan", "Brown", "Deep brown"]],
+              ["avatar_hair_color", "Hair color", ["Black", "Brown", "Light brown", "Blonde", "Purple"]],
+              ["avatar_shirt_color", "Top color", ["Purple", "Gold", "Blue", "Green", "Red", "Black", "White", "Orange", "Pink", "Teal", "Gray", "Brown"]],
+              ["avatar_pants_color", "Pants color", ["Black", "Purple", "Gold", "Blue", "Green", "Red", "White", "Orange", "Pink", "Teal", "Gray", "Brown"]]].map(([field, label, names]) => {
+                // Keep a previously saved color selectable even if it predates the Figma palette.
+                const colors = AVATAR_COLORS[field].includes(profile[field]) ? AVATAR_COLORS[field] : [profile[field], ...AVATAR_COLORS[field]];
+                return <fieldset className="avatar-option-group" key={field}><legend>{label}</legend>
+                  {field === "avatar_shirt_color" && <p className="ga-muted">Purple &amp; gold = SF State colors.</p>}
+                  <div className="avatar-swatches">{colors.map((color) => {
+                    const index = AVATAR_COLORS[field].indexOf(color);
+                    const name = index < 0 ? "Previously selected color" : names[index];
+                    return <label className="avatar-swatch" key={color} title={name}>
+                      <input type="radio" name={field} value={color} aria-label={`${label}: ${name}`} checked={profile[field] === color} onChange={() => change(field, color)} />
+                      <span style={{ "--swatch-color": color }} aria-hidden="true" /></label>;
+                  })}</div></fieldset>;
+              })}
+          </div>
+        </div>
+        <label className="profile-check"><span><strong>Share profile details</strong><small className="ga-muted">Allow visitors to see your name, academic year and major on your organizer profile, and organizers to see them when you RSVP attending. Your avatar is always visible in those contexts.</small></span>
+          <input type="checkbox" checked={profile.profile_public} onChange={(event) => change("profile_public", event.target.checked)} /></label>
+        <label className="profile-check"><span><strong>Connect with event attendees</strong><small className="ga-muted">Show your name, academic details, interests, and avatar to other opted-in attendees when you RSVP attending. Messaging is coming soon.</small></span>
+          <input type="checkbox" checked={profile.attendee_visible} onChange={(event) => change("attendee_visible", event.target.checked)} /></label>
       </fieldset>
       <fieldset disabled={busy} className="ga-card profile-notifications" id="notifications">
         <legend>Notifications</legend>
