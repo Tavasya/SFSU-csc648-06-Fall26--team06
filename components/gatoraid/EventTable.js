@@ -384,7 +384,7 @@ export default function EventTable({ initialEvents }) {
 
         <p>
           This event will be marked as cancelled and no longer be visible. 
-          Students who RSVP'd can still view the event details.
+          Students who RSVP&apos;d can still view the event details.
         </p>
 
         <label htmlFor="cancellation-message">
