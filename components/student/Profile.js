@@ -108,7 +108,7 @@ function ProfileForm({ data }) {
         </div>
         <label className="profile-check"><span><strong>Share profile details</strong><small className="ga-muted">Allow visitors to see your name, academic year and major on your organizer profile, and organizers to see them when you RSVP attending. Your avatar is always visible in those contexts.</small></span>
           <input type="checkbox" checked={profile.profile_public} onChange={(event) => change("profile_public", event.target.checked)} /></label>
-        <label className="profile-check"><span><strong>Connect with event attendees</strong><small className="ga-muted">Show your name, academic details, interests, and avatar to other opted-in attendees when you RSVP attending. Messaging is coming soon.</small></span>
+        <label className="profile-check"><span><strong>Connect with event attendees</strong><small className="ga-muted">Show your name, academic details, interests, and avatar to other opted-in attendees when you RSVP attending. Opted-in attendees can start private conversations; existing conversations remain available.</small></span>
           <input type="checkbox" checked={profile.attendee_visible} onChange={(event) => change("attendee_visible", event.target.checked)} /></label>
       </fieldset>
       <fieldset disabled={busy} className="ga-card profile-notifications" id="notifications">

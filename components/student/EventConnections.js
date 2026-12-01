@@ -41,8 +41,8 @@ export default function EventConnections({ eventId }) {
         <p>Interests: {selected.interests?.join(", ") || "None shared"}</p>
         </> : <p>Select an attendee to view their profile.</p>}</div>
     </div> : <p>No other attendees are available yet. Confirm your RSVP and enable connections in your profile to join.</p>}
-    <div className="connection-thread"><strong>Event messages</strong><p className="ga-muted">Messaging is coming soon.</p>
-      <button type="button" className="ga-button secondary" disabled>Start conversation</button></div>
+    <div className="connection-thread"><strong>Event messages</strong><p className="ga-muted">Private conversations with opted-in attendees.</p>
+      {selected ? <Link className="ga-button secondary" href={`/messages?recipient=${selected.user_id}&event=${eventId}`}>Start conversation</Link> : <p>Select an attendee to start a conversation.</p>}</div>
     {error && <p role="alert">{error}</p>}
   </div>;
 }
