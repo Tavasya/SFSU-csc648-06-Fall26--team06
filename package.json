@@ -16,7 +16,7 @@
     "@emnapi/core": "^1.11.3",
     "@emnapi/runtime": "^1.11.3",
     "@google/genai": "^2.30.0",
-    "@sparkjsdev/spark": "0.1.10",
+    "@sparkjsdev/spark": "^0.1.10",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.117.3",
     "lucide-react": "1.55.0",

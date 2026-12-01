@@ -4,8 +4,9 @@
  */
 "use client";
 
-import { useEffect, useRef, useState } from 'react';
-import { useParams } from 'next/navigation';
+import { Suspense, useEffect, useRef, useState } from 'react';
+import { useParams, useSearchParams } from 'next/navigation';
+
 
 /**
  * Render the Unity room exploration page and its navigation links.
@@ -15,13 +16,18 @@ import { useParams } from 'next/navigation';
  * @returns {React.ReactElement} Rendered component tree.
  */
 export default function Page() {
+    return <Suspense fallback={<p>Loading room…</p>}><RoomPage /></Suspense>;
+}
+
+function RoomPage() {
 
     const canvasRef = useRef(null)
     const unityInstanceRef = useRef(null)
     const [roomInfo, setRoomInfo] = useState(null);
 
     const params = useParams();
-    console.log("params are ", params);
+    const searchParams = useSearchParams();
+    const eventId = searchParams.get('eventId');
 
     // Load Room Info
     useEffect(() => {
@@ -41,7 +47,6 @@ export default function Page() {
 
         fetchRoomInfo();
     }, [params.roomId]);
-    console.log("roomInfo is ", roomInfo);
 
     // Load Unity WebGL build
     useEffect(() => {
@@ -97,6 +102,7 @@ export default function Page() {
         }
     }, [params.roomId])
 
+
     // UnityPlayer component
     const UnityPlayer = () => (
         <canvas
@@ -106,12 +112,56 @@ export default function Page() {
         />
     );
 
+
+    // Register the callback with the current room and event.
+    useEffect(() => {
+    async function SendRSVPToUnity() {
+        if (!unityInstanceRef.current) {
+            console.error('Unity instance is not ready yet')
+            return;
+        }
+
+        if (eventId == null) return;
+
+        // Get RSVP data from the API
+        const response = await fetch(`/api/rooms/${params.roomId}/${eventId}`);
+        if (!response.ok) {
+            console.error('Failed to fetch RSVP data:', response.statusText);
+            return;
+        }
+        
+        // Send RSVP data to Unity
+        const data = await response.json();
+        unityInstanceRef.current.SendMessage("RSVP Spawner", "SpawnRSVPs", JSON.stringify(data.body));
+    }
+
+
+    // Expose global functions called by Unity.
+
+        // called when user clicks on avatar
+        window.openUserProfile = function(userId) {
+            // console.log("Browser received id: ", userId);
+            // TODO: Implement navigation to the user's profile page
+        }
+
+        // called when unity finishes rendering 3d room scan
+        window.onRSVPReady = function() {
+            SendRSVPToUnity().catch((error) => console.error("Could not load attendees:", error))
+        }
+
+        return () => {
+            // clean up the global function when the component unmounts
+            delete window.openUserProfile;
+            delete window.onRSVPReady;
+        }
+    }, [eventId, params.roomId]);
+
     return (
         <main style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center'}}>
             <h1>{roomInfo?.room_name || "Room"}</h1>
             <p>3D scan · One featured room per building · Scanned {roomInfo?.scan_date || "N/A"}</p>
             <p>Use the W, A, S, and D keys to navigate the room</p>
-            <div style={{ width: '80%', height: '60%', backgroundColor: 'black', aspectRatio: '3/2', borderRadius: '20px' }}>
+            <div style={{ width: '100%', height: '60%', backgroundColor: 'black', aspectRatio: '3/2', borderRadius: '20px' }}>
                 {UnityPlayer()}
             </div>
         </main>

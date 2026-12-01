@@ -192,7 +192,7 @@ export default function RoomViewer3D({
         </span>
         {room.id != null && (
           <Link
-            href={`${roomViewHref(room)}${eventId ? `?event=${encodeURIComponent(eventId)}` : ""}`}
+            href={`${roomViewHref(room)}${eventId ? `?${splat ? "event" : "eventId"}=${encodeURIComponent(eventId)}` : ""}`}
             target={fullViewTarget}
             className="inline-flex items-center gap-1 font-medium text-[#604398] hover:text-[#503581] hover:underline"
           >
