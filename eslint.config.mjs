@@ -11,6 +11,7 @@ const eslintConfig = defineConfig([
     "build/**",
     "docs/generated/**",
     "next-env.d.ts",
+    "public/unity/Build/**", // Generated Unity output is not application source.
   ]),
 ]);
 
