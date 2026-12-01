@@ -9,6 +9,7 @@ import {
   ArrowLeft,
   Megaphone,
   Pencil,
+  UserRound,
 } from "lucide-react";
 import Link from "next/link";
 import EventPlacePreview from "@/components/map/EventPlacePreview";
@@ -101,7 +102,8 @@ export default function EventDetails({
             ))}
           </div>
           <h1>{event.title}</h1>
-          <p className="ga-muted">Hosted by {preview ? host : <Link href={`/organizers/${event.host_id}`}>{host}</Link>}</p>
+          <p className="ga-muted">Hosted by {host}</p>
+          {!preview && <Link className="ga-button secondary ga-profile-button" href={`/organizers/${event.host_id}`}><UserRound size={16} aria-hidden="true" /> View organizer profile</Link>}
           <div className="ga-detail-facts">
             {[
               [

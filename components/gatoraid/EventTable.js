@@ -1,7 +1,7 @@
 "use client";
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
-import { CalendarDays, MoreHorizontal, Plus, Trash2, X } from "lucide-react";
+import { CalendarDays, MoreHorizontal, Plus, Trash2, Users, X } from "lucide-react";
 export default function EventTable({ initialEvents }) {
   const [events, setEvents] = useState(initialEvents),
     [tab, setTab] = useState("Published"),
@@ -127,6 +127,7 @@ export default function EventTable({ initialEvents }) {
                     ) : (
                       "—"
                     )}
+                    <Link className="ga-button secondary ga-attendee-button" href={`/host/events/${e.id}/attendees`} aria-label={`View attendees for ${e.title}`}><Users size={15} aria-hidden="true" /> View attendees</Link>
                   </td>
                   <td>
                     <div className="ga-actions">

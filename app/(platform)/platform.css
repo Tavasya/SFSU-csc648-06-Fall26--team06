@@ -868,3 +868,21 @@
 .student-event-actions { display: grid; gap: 18px; margin: 20px 0; }
 .student-rsvp-options { display: grid; gap: 8px; }
 .student-match { font-size: 13px; margin: 8px 0; }
+
+/* Profile and attendee links are actions, so keep them visible alongside event details. */
+.ga-button.ga-profile-button,
+.ga-button.ga-attendee-button {
+  color: var(--purple) !important;
+  border-color: var(--purple);
+  margin-top: 8px;
+}
+.ga-button.ga-profile-button:hover,
+.ga-button.ga-attendee-button:hover {
+  background: var(--brand);
+  color: var(--on-brand) !important;
+}
+.ga-button.ga-attendee-button {
+  display: flex;
+  width: fit-content;
+  padding: 7px 12px;
+}
