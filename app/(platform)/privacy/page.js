@@ -30,7 +30,7 @@ export const metadata = {
 const AT_A_GLANCE = [
   [BadgeCheck, "No ads, no selling", "We collect only what the app needs to work."],
   [Lock, "Your plans are yours", "Your saves and schedule stay private. You choose whether to share your interests with fellow attendees."],
-  [EyeOff, "Hosts see counts, not names", "Organizers know how many, never who."],
+  [EyeOff, "You control profile sharing", "Organizers see attendee avatars; you choose whether to share personal details."],
   [ShieldCheck, "Enforced by the database", "Privacy rules live in the database, not just the app."],
 ];
 
