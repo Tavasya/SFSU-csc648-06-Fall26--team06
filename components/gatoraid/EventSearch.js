@@ -1,3 +1,7 @@
+/**
+ * Public interfaces supporting R1.3, R2.1, R2.2.
+ * @module components/gatoraid/EventSearch
+ */
 "use client";
 
 import { getScheduleAvailability } from "@/lib/schedule/conflicts";
@@ -20,21 +24,27 @@ import {
   orderedCategoryNames,
 } from "@/lib/events/banner";
 import { SORT_OPTIONS, sortEvents, sortNote } from "@/lib/events/sort";
+import {
+  availabilityFor,
+  eventLocations,
+  filterEvents,
+  hasActiveFilters,
+} from "@/lib/events/search";
 
-function dateInPacificTime(value) {
-  const parts = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "America/Los_Angeles",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).formatToParts(new Date(value));
-
-  const part = (type) =>
-    parts.find((item) => item.type === type)?.value;
-
-  return `${part("year")}-${part("month")}-${part("day")}`;
-}
-
+/**
+ * Render searchable, filterable event cards with sorting, schedule-fit and host visibility controls.
+ * @function EventSearch
+ * @memberof module:components/gatoraid/EventSearch
+ * @static
+ * @param {Object} props - Component properties.
+ * @param {*} props.events - Event records to display.
+ * @param {*} props.categories - Available event categories.
+ * @param {*} [props.schedule] - Saved commitments used to check availability.
+ * @param {*} [props.scheduleStatus] - The schedule status setting or callback.
+ * @param {*} [props.signedIn] - Whether the current viewer is authenticated.
+ * @param {*} [props.interestIds] - Selected interest category IDs.
+ * @returns {React.ReactElement} Rendered component tree.
+ */
 export default function EventSearch({
   events,
   categories,
@@ -54,92 +64,30 @@ export default function EventSearch({
   const [sort, setSort] = useState(interestIds?.length ? "match" : "soonest");
   const myEventCount = events.filter((event) => event.hosted_by_you).length;
 
-  const locations = useMemo(
+  const locations = useMemo(() => eventLocations(events), [events]);
+
+  const filteredEvents = useMemo(
     () =>
-      [
-        ...new Set(
-          events
-            .map((event) => event.locations?.building_name)
-            .filter(Boolean)
-        ),
-      ].sort((a, b) => a.localeCompare(b)),
-    [events]
+      filterEvents(
+        events,
+        categories,
+        { query, category, date, location, access, scheduleFilter, showMine },
+        { schedule, scheduleStatus }
+      ),
+    [
+      events,
+      categories,
+      query,
+      category,
+      date,
+      location,
+      access,
+      schedule,
+      scheduleStatus,
+      scheduleFilter,
+      showMine,
+    ]
   );
-
-  const filteredEvents = useMemo(() => {
-    const normalizedQuery = query.trim().toLowerCase();
-
-    return events.filter((event) => {
-      if (event.hosted_by_you && !showMine) return false;
-
-      const categoryNames = orderedCategoryNames(
-        event.category_ids,
-        categories
-      );
-
-      const searchableText = [
-        event.title,
-        event.description,
-        event.locations?.building_name,
-        ...categoryNames,
-      ]
-        .filter(Boolean)
-        .join(" ")
-        .toLowerCase();
-
-      const matchesQuery =
-        !normalizedQuery ||
-        searchableText.includes(normalizedQuery);
-
-      const matchesCategory =
-        !category || categoryNames.includes(category);
-
-      const matchesDate =
-        !date ||
-        dateInPacificTime(event.start_date_time) === date;
-
-      const matchesLocation =
-        !location ||
-        event.locations?.building_name === location;
-
-      const matchesAccess =
-        !access ||
-        ((access === "asl" || event.wheelchair_accessible) &&
-          (access === "wheelchair" || event.asl_available));
-
-
-      const availability =
-        scheduleStatus === "ready"
-          ? getScheduleAvailability(event, schedule)
-          : { status: "unknown", conflicts: [] };
-
-      const matchesSchedule =
-        scheduleFilter === "all" ||
-        availability.status === "available";
-
-
-      return (
-        matchesQuery &&
-        matchesCategory &&
-        matchesDate &&
-        matchesLocation &&
-        matchesAccess &&
-        matchesSchedule
-      );
-    });
-  }, [
-    events,
-    categories,
-    query,
-    category,
-    date,
-    location,
-    access,
-    schedule,
-    scheduleStatus,
-    scheduleFilter,
-    showMine,
-  ]);
 
   const hasSchedule = scheduleStatus === "ready" && schedule.length > 0;
   const sortOptions = SORT_OPTIONS.filter(
@@ -171,9 +119,14 @@ export default function EventSearch({
     setScheduleFilter("all");
   }
 
-  const hasFilters = Boolean(
-    query || category || date || location || access || scheduleFilter !== "all"
-  );
+  const hasFilters = hasActiveFilters({
+    query,
+    category,
+    date,
+    location,
+    access,
+    scheduleFilter,
+  });
 
   return (
     <section
@@ -440,10 +393,11 @@ export default function EventSearch({
             );
 
             const banner = bannerFor(categoryNames[0]);
-            const availability =
-              scheduleStatus === "ready"
-                ? getScheduleAvailability(event, schedule)
-                : { status: "unknown", conflicts: [] };
+            const availability = availabilityFor(
+              event,
+              schedule,
+              scheduleStatus
+            );
 
             return (
               <Link
@@ -513,7 +467,17 @@ export default function EventSearch({
                     Matches your interests: {event.recommendation_reasons.join(", ")}
                   </p>
                 )}
-                {event.status !== "active" && <span className="ga-badge">{event.status}</span>}
+                {event.status === "cancelled" && (
+                  <div className="ga-cancelled-notice">
+                    <span className="ga-badge cancelled">Cancelled</span>
+
+                    {event.cancellation_message && (
+                      <p className="ga-cancellation-message">
+                        {event.cancellation_message}
+                      </p>
+                    )}
+                  </div>
+                )}
 
                 <p className="ga-muted">
                   {new Date(

@@ -1,3 +1,7 @@
+/**
+ * Public interfaces supporting R3.1, R3.2, R3.6.
+ * @module components/gatoraid/EventDetails
+ */
 import Image from "next/image";
 import {
   CalendarDays,
@@ -13,12 +17,32 @@ import {
 import Link from "next/link";
 import EventPlacePreview from "@/components/map/EventPlacePreview";
 import EventActions from "@/components/student/EventActions";
+import DescriptionLinks from "@/components/gatoraid/DescriptionLinks";
 import { accessibilityText } from "@/lib/events/accessibility";
 import {
   bannerFor,
   bannerStyle,
   orderedCategoryNames,
 } from "@/lib/events/banner";
+import { backLink, capacityText, contactHref, hostLabel } from "@/lib/events/details";
+/**
+ * Render event details, status, accessibility, organizer information, map and available scan previews.
+ * @function EventDetails
+ * @memberof module:components/gatoraid/EventDetails
+ * @static
+ * @param {Object} props - Component properties.
+ * @param {*} props.event - Event record to display.
+ * @param {*} props.categories - Available event categories.
+ * @param {*} props.location - The location setting or callback.
+ * @param {*} props.coverUrl - The cover url setting or callback.
+ * @param {*} props.hostName - The host name setting or callback.
+ * @param {*} [props.preview] - The preview setting or callback.
+ * @param {*} [props.isHost] - The is host setting or callback.
+ * @param {*} [props.rooms] - The rooms setting or callback.
+ * @param {*} props.places - Campus buildings, outdoor places and venues.
+ * @param {*} [props.from] - The from setting or callback.
+ * @returns {React.ReactElement} Rendered component tree.
+ */
 export default function EventDetails({
   event,
   categories,
@@ -40,19 +64,18 @@ export default function EventDetails({
       ...opts,
     }).format(new Date(v));
   // We don't verify SFSU clubs yet, so events show the host's own name.
-  const host = hostName || "GatorAid organizer";
+  const host = hostLabel(hostName);
   // Opens a new email to the host, with the event in the subject.
-  const mailto =
-    event.contact_email &&
-    "mailto:" + event.contact_email + "?subject=" + encodeURIComponent("Question about " + event.title);
+  const mailto = contactHref(event);
+  const back = backLink({ preview, from });
   return (
     <>
       <Link
         className="ga-back"
-        href={preview ? "/host/events" : from === "assistant" ? "/assistant" : "/events"}
+        href={back.href}
       >
         <ArrowLeft size={16} />
-        {preview ? "Back to your events" : from === "assistant" ? "Back to chat with Allison" : "Back to events"}
+        {back.label}
       </Link>
       {/* The host sees their own event as theirs, with links to manage it. */}
       {isHost && !preview && (
@@ -101,6 +124,14 @@ export default function EventDetails({
           </div>
           <h1>{event.title}</h1>
           <p className="ga-muted">Hosted by {host}</p>
+          {event.status === "cancelled" && (
+            <div className="ga-detail-cancelled-notice">
+              <span className="ga-badge cancelled">Cancelled</span>
+              {event.cancellation_message && (
+                <p>{event.cancellation_message}</p>
+              )}
+            </div>
+          )}
           <div className="ga-detail-facts">
             {[
               [
@@ -118,17 +149,17 @@ export default function EventDetails({
                   hour: "numeric",
                   minute: "2-digit",
                 }) +
-                  " – " +
-                  fmt(event.end_date_time, {
-                    hour: "numeric",
-                    minute: "2-digit",
-                  }) +
-                  " PT",
+                " – " +
+                fmt(event.end_date_time, {
+                  hour: "numeric",
+                  minute: "2-digit",
+                }) +
+                " PT",
               ],
               [
                 MapPin,
                 (location?.building_name || "Campus location") +
-                  (event.room_number ? ", " + event.room_number : ""),
+                (event.room_number ? ", " + event.room_number : ""),
               ],
               [Users, event.audience],
               [
@@ -154,7 +185,7 @@ export default function EventDetails({
           </div>
           <section className="ga-detail-section">
             <h2>About this event</h2>
-            <p>{event.description}</p>
+            <p><DescriptionLinks text={event.description} /></p>
           </section>
           <section className="ga-detail-section">
             <h2>Location</h2>
@@ -177,9 +208,7 @@ export default function EventDetails({
         <aside className="ga-card ga-registration">
           <h2>{event.admission_type === "free" ? "Free" : "Paid admission"}</h2>
           <p className="ga-muted">
-            {event.capacity
-              ? event.capacity + " attendee capacity"
-              : "Open capacity"}
+            {capacityText(event.capacity)}
           </p>
           <span className="ga-badge">
             {event.rsvp_required ? "RSVP required" : "No RSVP required"}
