@@ -6,7 +6,7 @@
 
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
-import { CalendarDays, MoreHorizontal, Plus, Trash2, X, Ban } from "lucide-react";
+import { CalendarDays, MoreHorizontal, Plus, Trash2, Users, X, Ban } from "lucide-react";
 /**
  * Render the organizer event table with status tabs and per-event management actions.
  * @function EventTable
@@ -239,6 +239,7 @@ export default function EventTable({ initialEvents }) {
                     ) : (
                       "—"
                     )}
+                    <Link className="ga-button secondary ga-attendee-button" href={`/host/events/${e.id}/attendees`} aria-label={`View attendees for ${e.title}`}><Users size={15} aria-hidden="true" /> View attendees</Link>
                   </td>
                   <td>
                     <div className="ga-actions">

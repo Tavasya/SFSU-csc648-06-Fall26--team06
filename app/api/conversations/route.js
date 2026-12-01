@@ -50,7 +50,7 @@ export const GET = respond(async (request) => {
 
   const profiles = checked(
     await admin.from("student_profiles")
-      .select("user_id, display_name, academic_year, major")
+      .select("user_id, display_name, academic_year, major, attendee_visible")
       .in("user_id", otherIds)
   );
 
@@ -121,7 +121,7 @@ export const GET = respond(async (request) => {
 
       return {
         ...conversation,
-        other_user: profileById.get(otherId) || null,
+        other_user: (() => { const p = profileById.get(otherId); return p?.attendee_visible ? p : { user_id: otherId, display_name: "Student", academic_year: "", major: "" }; })(),
         last_message: lastMessage,
         unread_count: unreadCounts.get(conversation.id) || 0,
       };
@@ -228,10 +228,16 @@ export const POST = respond(async (request) => {
     );
   }
 
+  const sharing = checked(await admin.from("student_profiles")
+    .select("user_id,attendee_visible").in("user_id", requiredUserIds).eq("attendee_visible", true));
+  if (requiredUserIds.some((id) => !sharing.some((p) => p.user_id === id))) {
+    throw new ApiError("Enable attendee connections to start a conversation with another opted-in attendee.", 403);
+  }
+
   // Retrieve the recipient's profile for the draft window.
   const otherUser = checkedWithLog(
     await admin.from("student_profiles")
-      .select("user_id, display_name, academic_year, major")
+      .select("user_id, display_name, academic_year, major, attendee_visible")
       .eq("user_id", otherUserId)
       .maybeSingle(),
     "Recipient profile query"

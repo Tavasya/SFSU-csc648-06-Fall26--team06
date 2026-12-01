@@ -7,13 +7,17 @@ import { createClient } from "@/lib/supabase/client";
 import { studentRequest } from "@/components/student/useStudentData";
 
 export default function MessagesClient() {
+  const params = useSearchParams();
+  return <ConversationView key={params.toString()} />;
+}
+
+function ConversationView() {
   const searchParams = useSearchParams();
   const router = useRouter();
 
   const initialConversationId = searchParams.get("conversation");
   const initialRecipientId = searchParams.get("recipient");
   const initialEventId = searchParams.get("event");
-  const searchParamsKey = searchParams.toString();
 
   const [conversations, setConversations] = useState([]);
   const [selectedId, setSelectedId] = useState(initialConversationId);
@@ -69,57 +73,9 @@ export default function MessagesClient() {
       setCurrentUserId(data.user?.id || null);
     });
 
-    loadConversations();
+    const timer = setTimeout(() => { void loadConversations(); }, 0);
+    return () => clearTimeout(timer);
   }, [loadConversations]);
-
-  // Keep the selected conversation synchronized with the URL.
-  // This also handles navigating from an existing conversation
-  // to a new draft conversation without unmounting this component.
-  useEffect(() => {
-    const conversationId = searchParams.get("conversation");
-    const recipientId = searchParams.get("recipient");
-    const eventId = searchParams.get("event");
-
-    if (conversationId) {
-      setSelectedId(conversationId);
-
-      setDraftRecipientId(null);
-      setDraftEventId(null);
-      setDraftOtherUser(null);
-      setOpeningDraft(false);
-
-      setDraft("");
-      setError("");
-
-      return;
-    }
-
-    if (recipientId && eventId) {
-      setSelectedId(null);
-
-      setDraftRecipientId(recipientId);
-      setDraftEventId(eventId);
-      setDraftOtherUser(null);
-
-      setMessages([]);
-      setDraft("");
-      setError("");
-
-      setOpeningDraft(true);
-
-      return;
-    }
-
-    setSelectedId(null);
-
-    setDraftRecipientId(null);
-    setDraftEventId(null);
-    setDraftOtherUser(null);
-    setOpeningDraft(false);
-
-    setMessages([]);
-    setDraft("");
-  }, [searchParamsKey]);
 
   // Prepare a draft conversation.
   // This request checks eligibility and looks for an existing
@@ -203,10 +159,7 @@ export default function MessagesClient() {
 
   // Load messages whenever the selected conversation changes.
   useEffect(() => {
-    if (!selectedId) {
-      setMessages([]);
-      return;
-    }
+    if (!selectedId) return;
 
     const controller = new AbortController();
 
@@ -268,6 +221,16 @@ export default function MessagesClient() {
 
     return () => controller.abort();
   }, [selectedId, currentUserId, loadConversations]);
+
+  // Refresh the inbox even when another conversation (or no thread) is open.
+  useEffect(() => {
+    if (!currentUserId) return;
+    const db = createClient();
+    const channel = db.channel(`inbox-${currentUserId}`)
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages" }, () => { void loadConversations(); })
+      .subscribe();
+    return () => { db.removeChannel(channel); };
+  }, [currentUserId, loadConversations]);
 
   // Subscribe to new messages and read-receipt changes.
   useEffect(() => {

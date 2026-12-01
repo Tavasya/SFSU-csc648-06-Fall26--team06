@@ -54,7 +54,7 @@ const SECTIONS = [
       ],
       [
         "Who can see my saved events and RSVPs?",
-        "Only you. Organizers see how many people saved or RSVP'd to their events, never who.",
+        "Your saves are private. Event organizers can see attendees and their avatars; profile details are shared only if you enable profile sharing. If you opt in to attendee connections and RSVP attending, other opted-in attendees can see your shared profile for that event. Opted-in attendees can start private conversations; existing conversations remain available.",
       ],
       [
         "How do recommendations work?",
@@ -112,7 +112,7 @@ const SECTIONS = [
       ],
       [
         "Can I see who is coming?",
-        "You can see how many students are attending, interested or saved your event on Your events, under For organizers. Names are kept private.",
+        "You can see how many students are attending, interested or saved your event on Your events, under For organizers. You can also view attendees and their avatars. Names and profile details appear only when an attendee enables profile sharing.",
       ],
     ],
   },

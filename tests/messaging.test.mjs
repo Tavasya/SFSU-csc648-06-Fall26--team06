@@ -30,6 +30,7 @@ const profile = (userId, displayName = "Student") => ({
   display_name: displayName,
   academic_year: "Junior",
   major: "Computer Science",
+  attendee_visible: true,
 });
 
 const event = (hostId = HOST, publicationStatus = "published") => ({
@@ -411,4 +412,30 @@ test("read receipt endpoint rejects nonparticipants", async () => {
     messageContext()
   ));
   assert.equal(response.status, 404);
+});
+test("long conversations show the latest 100 messages in chronological order", async () => {
+  const messages = Array.from({ length: 105 }, (_, i) => ({
+    ...message(`message-${i}`, USER_B, `Message ${i}`),
+    created_at: new Date(Date.UTC(2026, 10, 26, 10, i)).toISOString(),
+  }));
+  setup({ tables: { conversations: [conversation()], messages } });
+  const response = await result(await getMessages(request("GET"), messageContext()));
+  assert.equal(response.status, 200);
+  assert.equal(response.data.messages.length, 100);
+  assert.equal(response.data.messages[0].content, "Message 5");
+  assert.equal(response.data.messages.at(-1).content, "Message 104");
+});
+
+
+test("new conversations require both students to opt into connections", async () => {
+  setup({ tables: { student_profiles: [profile(USER_A), { ...profile(USER_B), attendee_visible: false }] } });
+  assert.equal((await postConversation(postRequest({ event_id: EVENT, other_user_id: USER_B, content: "Hello" }))).status, 403);
+  assert.equal(globalThis.__testDb.tables.conversations.length, 0);
+});
+
+test("conversation history redacts profile details after connections are disabled", async () => {
+  setup({ tables: { student_profiles: [profile(USER_A), { ...profile(USER_B), attendee_visible: false }], conversations: [conversation()], messages: [message(MESSAGE_A, USER_B)] } });
+  const response = await result(await getConversations(request("GET")));
+  assert.equal(response.data.conversations[0].other_user.display_name, "Student");
+  assert.equal(response.data.conversations[0].other_user.major, "");
 });

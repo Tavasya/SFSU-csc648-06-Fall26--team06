@@ -83,7 +83,7 @@ export default function EventAttendees({ event }) {
 
       {error?.status === 403 && (
         <p className="ga-muted ga-small">
-          RSVP as attending to see who else is coming and message
+          Enable connections in your profile and RSVP as attending to see and message
           other students.
         </p>
       )}

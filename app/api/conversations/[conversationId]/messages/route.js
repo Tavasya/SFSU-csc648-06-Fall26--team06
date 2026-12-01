@@ -36,7 +36,7 @@ export const GET = respond(async (request, context) => {
   const messages = checked(await admin.from("messages")
     .select("id, conversation_id, sender_id, content, created_at")
     .eq("conversation_id", conversationId)
-    .order("created_at", { ascending: true })
+    .order("created_at", { ascending: false })
     .limit(100));
 
   const messageIds = messages.map((message) => message.id);
@@ -54,7 +54,7 @@ export const GET = respond(async (request, context) => {
   );
 
   return {
-    messages: messages.map((message) => ({
+    messages: messages.reverse().map((message) => ({
       ...message,
       read_receipt: receiptByMessage.get(message.id) || null,
     })),

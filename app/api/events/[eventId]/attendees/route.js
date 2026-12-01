@@ -53,6 +53,12 @@ export const GET = respond(async (request, context) => {
         }
     }
 
+    if (!isHost) {
+        const ownProfile = checked(await admin.from("student_profiles").select("attendee_visible")
+            .eq("user_id", user.id).maybeSingle());
+        if (!ownProfile?.attendee_visible) throw new ApiError("Enable attendee connections in your profile to view attendees.", 403);
+    }
+
     // Retrieve all students who are attending this event.
     const rsvps = checked(
         await admin
@@ -78,7 +84,7 @@ export const GET = respond(async (request, context) => {
         await admin
             .from("student_profiles")
             .select("user_id, display_name, academic_year, major")
-            .in("user_id", userIds)
+            .in("user_id", userIds).eq("attendee_visible", true)
     );
 
     const profileByUserId = new Map(
