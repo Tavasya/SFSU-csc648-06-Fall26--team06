@@ -84,7 +84,7 @@ test("R8.4 when nothing matches, Allison says so", async () => {
   campus({ tables: { locations: [], categories: [], events: [] } });
   assert.match((await ask("what events are happening")).reply, /There aren't any upcoming events/);
   campus();
-  assert.match((await ask("career events on saturday after 11pm")).reply, /couldn't find any/);
+  assert.match((await ask("health wellness events")).reply, /couldn't find any/);
 });
 
 test("R8.1 asking about a named event gives its time, place, cost and RSVP", async () => {
@@ -160,4 +160,31 @@ test("R8.1 cards keep working when 3D room lookup fails", async () => {
   };
   const { events } = await quietly(() => ask("career events"));
   assert.deepEqual(events.map((e) => [e.id, e.rooms]), [["fair", []]]);
+});
+
+test("application guidance links users to schedules without querying events", async () => {
+  campus({ fail: { events: ["read"] } });
+  const answer = await ask("how do I upload my schedule?");
+  assert.equal(answer.status, 200);
+  assert.equal(answer.links[0].href, "/schedule");
+});
+
+test("personal recommendations require sign-in and selected interests", async () => {
+  campus();
+  assert.match((await ask("recommend events for me")).reply, /Sign in/);
+  campus({ user: { id: "me" } });
+  assert.match((await ask("recommend events for me")).reply, /haven't selected any interests/);
+});
+
+test("personal recommendations match interests, exclude own events, and explain matches", async () => {
+  const db = campus({ user: { id: "me" } });
+  db.tables.student_preferences = [{ user_id: "me", category_ids: ["c-social"] }];
+  const answer = await ask("recommend events based on my interests");
+  assert.equal(answer.status, 200);
+  assert.deepEqual(answer.events.map((e) => e.id), ["trivia", "games"]);
+  assert.match(answer.reply, /matches your interest in Social/);
+  db.tables.events = [];
+  assert.match((await ask("recommend events for me")).reply, /couldn't find any upcoming/);
+  db.fail.events = ["read"];
+  assert.equal((await quietly(() => ask("recommend events for me"))).status, 503);
 });
