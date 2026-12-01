@@ -19,12 +19,13 @@ const labels = { attending: "Attending", interested: "Interested", not_attending
  * @param {*} props.event - Event record to display.
  * @returns {React.ReactElement} Rendered component tree.
  */
-export default function EventActions({ event }) {
+export default function EventActions({ event, past = false }) {
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [attempt, setAttempt] = useState(0);
+  const [attended, setAttended] = useState(null);
   const { confirmGoing, dialog } = useScheduleConflict();
   const base = `/api/events/${event.id}`;
   useEffect(() => {
@@ -36,7 +37,24 @@ export default function EventActions({ event }) {
       .catch((error) => { if (!controller.signal.aborted) setError(error); });
     return () => controller.abort();
   }, [base, attempt]);
-  async function change(url, method, body) {
+  useEffect(() => {
+    if (!past) return;
+    const controller = new AbortController();
+    studentRequest(`${base}/attendance`, { signal: controller.signal })
+      .then((result) => setAttended(result.attended))
+      .catch(() => { if (!controller.signal.aborted) setAttended(null); });
+    return () => controller.abort();
+  }, [base, past]);
+  async function changeAttendance() {
+    setBusy(true); setError(null);
+    try {
+      const result = await studentRequest(`${base}/attendance`, { method: attended ? "DELETE" : "PUT" });
+      setAttended(result.attended);
+      setMessage(result.attended ? "Added to attended events." : "Removed from attended events.");
+    } catch (error) { setError(error); }
+    finally { setBusy(false); }
+  }
+  async function change(url, method, body, refreshAttendees = false) {
     setBusy(true); setMessage(""); setError(null);
     try {
       const result = await studentRequest(url, {
@@ -46,6 +64,13 @@ export default function EventActions({ event }) {
       setData((current) => ({ ...current, ...result }));
       setMessage(result.rsvp ? `RSVP updated: ${labels[result.rsvp.status]}.` :
         result.saved ? "Event saved." : "Event removed from saved events.");
+      if (refreshAttendees) {
+        window.dispatchEvent(
+          new CustomEvent("gatoraid:rsvp-updated", {
+            detail: { eventId: event.id },
+          })
+        );
+      }
     } catch (error) { setError(error); }
     finally { setBusy(false); }
   }
@@ -71,15 +96,15 @@ export default function EventActions({ event }) {
             type="button"
             key={status}
             className={`rounded-full border px-3 py-2 text-xs font-semibold transition ${data.rsvp?.status === status
-                ? "border-[#65449B] bg-[#65449B] text-white"
-                : "border-[#D8CDE9] bg-white text-[#65449B] hover:bg-[#F3EEFA]"
+              ? "border-[#65449B] bg-[#65449B] text-white"
+              : "border-[#D8CDE9] bg-white text-[#65449B] hover:bg-[#F3EEFA]"
               }`}
             aria-pressed={data.rsvp?.status === status}
             disabled={busy || (status === "attending" && (!available || full))}
             onClick={async () => {
               // Attending during a class: remind them, but let them decide.
               if (status === "attending" && data.rsvp?.status !== "attending" && !(await confirmGoing(event))) return;
-              change(`${base}/rsvps/me`, "PUT", { status });
+              change(`${base}/rsvps/me`, "PUT", { status }, true);
             }}
           >
             {labels[status]}
@@ -88,6 +113,9 @@ export default function EventActions({ event }) {
       </div>
     </fieldset>
     {!available && <p>This event is cancelled or completed. New attending RSVPs are closed.</p>}
+    {past && attended !== null && <button type="button" className="ga-button secondary" disabled={busy} aria-pressed={attended} onClick={changeAttendance}>
+      {attended ? "Remove from attended events" : "Mark as attended"}</button>}
+    {data.rsvp?.status === "attending" && available && <Link href={`/events/${event.id}/connections`} className="ga-button secondary">Connect with attendees</Link>}
     {available && full && <p role="status">RSVP capacity has been reached. You can still save the event or mark yourself interested.</p>}
     <p className="ga-muted ga-small">Saving and RSVPing are separate. An RSVP does not complete any external registration required by the organizer.</p>
     {busy && <p role="status">Saving…</p>}

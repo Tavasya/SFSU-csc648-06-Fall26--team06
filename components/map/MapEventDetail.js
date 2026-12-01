@@ -29,6 +29,7 @@ import {
   Mail,
   MapPin,
   Users,
+  UserRound,
 } from "lucide-react";
 import { formatLongDate } from "@/lib/map/events";
 import MapEventActions from "@/components/map/MapEventActions";
@@ -174,6 +175,7 @@ export default function MapEventDetail({
             Hosted by <span className="font-semibold text-[#262332]">{hostName}</span>
             {event.hostedByYou && " (you)"}
           </p>
+          {event.hostId && !isSample && <Link href={`/organizers/${event.hostId}`} className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-[#604398] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#503581] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#604398]"><UserRound size={14} aria-hidden="true" /> View profile</Link>}
           {mailto ? (
             <a
               href={mailto}
