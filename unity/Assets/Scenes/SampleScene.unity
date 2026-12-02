@@ -997,30 +997,50 @@ MonoBehaviour:
   maleHost: {fileID: 2458976799995438421, guid: 9eee3fcfb42ffd8459739248a9c9195c, type: 3}
   femaleHost: {fileID: 8748464039888992419, guid: 7ecd29fe41b77a4409f54d72e781aeb9, type: 3}
   skinMatches:
-  - colorName: Fair
-    material: {fileID: 2100000, guid: 85c3d0240fed7844a97328c7eb7700ac, type: 2}
-  - colorName: Light
-    material: {fileID: 2100000, guid: 6edd52dc14a516444bc2a94c5a40f88f, type: 2}
-  - colorName: Medium
-    material: {fileID: 2100000, guid: 8ac17c254c720a94db99f9a2e1bb8595, type: 2}
-  - colorName: Tan
-    material: {fileID: 2100000, guid: 1aa452c40288fae489202eae76ce5357, type: 2}
-  - colorName: Deep
-    material: {fileID: 2100000, guid: f760f42bd04d2704aad3b7282ad8e964, type: 2}
-  - colorName: Rich
+  - colorName: '#f6d7c3'
     material: {fileID: 2100000, guid: 9b6e840a118e5014bb053f881ba5faaf, type: 2}
+  - colorName: '#ebc1a0'
+    material: {fileID: 2100000, guid: a2765df3459f6114fa8addca40ed60b5, type: 2}
+  - colorName: '#d29e77'
+    material: {fileID: 2100000, guid: 0bb8f8bad2841954cb09f23ef29d699e, type: 2}
+  - colorName: '#a9714b'
+    material: {fileID: 2100000, guid: 933b6b546c590874eb294146154ec4e9, type: 2}
+  - colorName: '#7c4f33'
+    material: {fileID: 2100000, guid: 26a39e2fcab96d442b83d4f3e1139341, type: 2}
+  - colorName: '#4e3222'
+    material: {fileID: 2100000, guid: c28b9367930845f48adb146cf8c9a8ee, type: 2}
   outfitMaterials:
-  - {fileID: 2100000, guid: 5a1cc07b544661f4ab2aaf1d9b3be84d, type: 2}
+  - {fileID: 2100000, guid: 595da70b3e72ab9489d5e3a31ee4e6f9, type: 2}
+  - {fileID: 2100000, guid: 99553f83357fe27488a6d552f7bae0e8, type: 2}
+  - {fileID: 2100000, guid: 6bf2b1461e1c4894c8567ab05038961d, type: 2}
+  - {fileID: 2100000, guid: 31a5f8a31ca1c9a4da0a608fa27cb73c, type: 2}
+  - {fileID: 2100000, guid: b9bf60b960782464a820192f81683d0d, type: 2}
   - {fileID: 2100000, guid: fc4d109373ffd944f8af3b850ed60215, type: 2}
   - {fileID: 2100000, guid: f2997c466d97a0c43aad1e5b1ffbbd87, type: 2}
-  - {fileID: 2100000, guid: b9bf60b960782464a820192f81683d0d, type: 2}
-  - {fileID: 2100000, guid: 99553f83357fe27488a6d552f7bae0e8, type: 2}
-  - {fileID: 2100000, guid: dcd78e090b064904588504a18ad03d40, type: 2}
+  - {fileID: 2100000, guid: 24e862e3cc8365e49ad6a14e2c558eac, type: 2}
+  - {fileID: 2100000, guid: 5a1cc07b544661f4ab2aaf1d9b3be84d, type: 2}
+  - {fileID: 2100000, guid: 5cc41afa54a0c0c49af2bac2c7f42665, type: 2}
+  - {fileID: 2100000, guid: 5688e035129dff54ea8f43a0a1255cdf, type: 2}
+  - {fileID: 2100000, guid: 0cab493383bdf9a4795e132106dfaf08, type: 2}
   hairMaterials:
   - {fileID: 2100000, guid: dcd78e090b064904588504a18ad03d40, type: 2}
   - {fileID: 2100000, guid: 546f74fb161745747ab2f66e0b646744, type: 2}
   - {fileID: 2100000, guid: 987b9e92280a7114c9781b998c2e1935, type: 2}
   - {fileID: 2100000, guid: bbee97bb87424cb46980eb550594a1eb, type: 2}
+  - {fileID: 2100000, guid: f2997c466d97a0c43aad1e5b1ffbbd87, type: 2}
+  pantMaterials:
+  - {fileID: 2100000, guid: 595da70b3e72ab9489d5e3a31ee4e6f9, type: 2}
+  - {fileID: 2100000, guid: 99553f83357fe27488a6d552f7bae0e8, type: 2}
+  - {fileID: 2100000, guid: 6bf2b1461e1c4894c8567ab05038961d, type: 2}
+  - {fileID: 2100000, guid: 31a5f8a31ca1c9a4da0a608fa27cb73c, type: 2}
+  - {fileID: 2100000, guid: b9bf60b960782464a820192f81683d0d, type: 2}
+  - {fileID: 2100000, guid: fc4d109373ffd944f8af3b850ed60215, type: 2}
+  - {fileID: 2100000, guid: f2997c466d97a0c43aad1e5b1ffbbd87, type: 2}
+  - {fileID: 2100000, guid: 24e862e3cc8365e49ad6a14e2c558eac, type: 2}
+  - {fileID: 2100000, guid: 5a1cc07b544661f4ab2aaf1d9b3be84d, type: 2}
+  - {fileID: 2100000, guid: 5cc41afa54a0c0c49af2bac2c7f42665, type: 2}
+  - {fileID: 2100000, guid: 5688e035129dff54ea8f43a0a1255cdf, type: 2}
+  - {fileID: 2100000, guid: 0cab493383bdf9a4795e132106dfaf08, type: 2}
 --- !u!4 &2101444875
 Transform:
   m_ObjectHideFlags: 0

@@ -13,6 +13,7 @@ public class CustomizationData
 {
     public string skinColor;
     public string outfitColor;
+    public string pantColor;
     public string hairColor;
     public string gender;
 }
@@ -50,6 +51,7 @@ public class SpawnRSVP : MonoBehaviour
   [SerializeField] private List<ColorMatch> skinMatches;
   [SerializeField] private List<Material> outfitMaterials;
   [SerializeField] private List<Material> hairMaterials;
+  [SerializeField] private List<Material> pantMaterials;
   
 
   // Testing
@@ -245,14 +247,14 @@ public class SpawnRSVP : MonoBehaviour
   }
   private GameObject GetModelByGender(string gender, bool isHost = false)
   {
-      gender = gender?.ToLower() ?? "m"; // gender defaults to male if not given
+      gender = gender?.ToLower() ?? "masculine"; // gender defaults to male if not given
 
       switch (gender)
       {
-          case "m":
+          case "masculine":
               if (isHost) return maleHost;
               return maleModel;
-          case "f":
+          case "feminine":
               if (isHost) return femaleHost;
               return femaleModel;
           default:
@@ -288,6 +290,13 @@ public class SpawnRSVP : MonoBehaviour
           Material shirtMaterial = GetMaterialFromName(data.outfitColor, outfitMaterials);
           if (shirtMaterial != null)
               materials.SetMaterial(materials.shirt, shirtMaterial);
+      }
+
+      if (materials.pant != null && materials.pant.Count > 0)
+      {
+          Material pantMaterial = GetMaterialFromName(data.pantColor, pantMaterials);
+          if (pantMaterial != null)
+              materials.SetMaterial(materials.pant, pantMaterial);
       }
 
   }
