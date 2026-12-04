@@ -234,6 +234,7 @@ public class SpawnRSVP : MonoBehaviour
       UserObject data = ScriptableObject.CreateInstance<UserObject>();
       data.username = rsvp.username;
       data.id = rsvp.id;
+      data.isHost = isHost;
       attendeeScript.UpdateAttendeeInfo(data);
 
       // Update attendee visual
