@@ -14,6 +14,7 @@ import {
   Megaphone,
   Pencil,
   UserRound,
+  MessageCircle,
 } from "lucide-react";
 import Link from "next/link";
 import EventPlacePreview from "@/components/map/EventPlacePreview";
@@ -53,6 +54,7 @@ export default function EventDetails({
   hostName,
   preview = false,
   isHost = false, // the signed-in user created this event
+  signedIn = false,
   rooms = [],
   places, // the Campus Map places, for the Location section's small map
   from = null, // "assistant" when opened from the AI Assistant (Allison)
@@ -127,7 +129,10 @@ export default function EventDetails({
           </div>
           <h1>{event.title}</h1>
           <p className="ga-muted">Hosted by {host}</p>
-          {!preview && <Link className="ga-button secondary ga-profile-button" href={`/organizers/${event.host_id}`}><UserRound size={16} aria-hidden="true" /> View organizer profile</Link>}
+          {!preview && <div className="ga-organizer-actions">
+            <Link className="ga-button secondary ga-profile-button" href={`/organizers/${event.host_id}`}><UserRound size={16} aria-hidden="true" /> View organizer profile</Link>
+            {!isHost && <Link className="ga-button secondary ga-profile-button" href={signedIn ? `/messages?recipient=${event.host_id}&event=${event.id}` : `/login?next=${encodeURIComponent(`/messages?recipient=${event.host_id}&event=${event.id}`)}`}><MessageCircle size={16} aria-hidden="true" /> Message organizer</Link>}
+          </div>}
           {event.status === "cancelled" && (
             <div className="ga-detail-cancelled-notice">
               <span className="ga-badge cancelled">Cancelled</span>
@@ -223,7 +228,8 @@ export default function EventDetails({
               : "Manage your saved event and RSVP below."}
           </p>
           {!preview && !isHost && <EventActions event={event} past={past} />}
-          {!preview && <EventAttendees event={event} />}
+          {!preview && !isHost && <EventAttendees event={event} />}
+          {isHost && !preview && <Link className="ga-button secondary ga-attendee-button" href={`/host/events/${event.id}/attendees`}><Users size={15} aria-hidden="true" /> View attendees</Link>}
           {isHost && !preview && (
             <p className="ga-small ga-muted">
               Hosts can&apos;t save or RSVP to their own events.

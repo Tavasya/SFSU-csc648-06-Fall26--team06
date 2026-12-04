@@ -50,7 +50,7 @@ export const GET = respond(async (request) => {
 
   const profiles = checked(
     await admin.from("student_profiles")
-      .select("user_id, display_name, academic_year, major, attendee_visible")
+      .select("user_id, display_name, academic_year, major, attendee_visible, profile_public")
       .in("user_id", otherIds)
   );
 
@@ -121,7 +121,7 @@ export const GET = respond(async (request) => {
 
       return {
         ...conversation,
-        other_user: (() => { const p = profileById.get(otherId); return p?.attendee_visible ? p : { user_id: otherId, display_name: "Student", academic_year: "", major: "" }; })(),
+        other_user: (() => { const p = profileById.get(otherId); return p?.attendee_visible && p.profile_public ? p : { user_id: otherId, display_name: "Student", academic_year: "", major: "" }; })(),
         last_message: lastMessage,
         unread_count: unreadCounts.get(conversation.id) || 0,
       };
@@ -190,62 +190,69 @@ export const POST = respond(async (request) => {
     throw new ApiError("Event not found.", 404);
   }
 
-  // Determine whether the signed-in user owns this event.
-  const isHost = event.host_id === user.id;
+  const isOrganizerRecipient = event.host_id === otherUserId;
+  if (!isOrganizerRecipient) {
+    // Determine whether the signed-in user owns this event.
+    const isHost = event.host_id === user.id;
 
-  // The person receiving the message must always be attending.
-  const requiredUserIds = [otherUserId];
+    // Attendee-to-attendee conversations keep their RSVP and opt-in requirements.
+    const requiredUserIds = [otherUserId];
 
-  // Non-host students must also be attending.
-  if (!isHost) {
-    requiredUserIds.push(user.id);
-  }
+    // Non-host students must also be attending.
+    if (!isHost) {
+      requiredUserIds.push(user.id);
+    }
 
-  const rsvps = checkedWithLog(
-    await admin.from("event_rsvps")
-      .select("user_id")
-      .eq("event_id", eventId)
-      .eq("status", "attending")
-      .in("user_id", requiredUserIds),
-    "Attending RSVP query"
-  );
-
-  const attendingIds = new Set(
-    rsvps.map((rsvp) => rsvp.user_id)
-  );
-
-  if (!attendingIds.has(otherUserId)) {
-    throw new ApiError(
-      "The student must be attending this event to start a conversation.",
-      403
+    const rsvps = checkedWithLog(
+      await admin.from("event_rsvps")
+        .select("user_id")
+        .eq("event_id", eventId)
+        .eq("status", "attending")
+        .in("user_id", requiredUserIds),
+      "Attending RSVP query"
     );
-  }
 
-  if (!isHost && !attendingIds.has(user.id)) {
-    throw new ApiError(
-      "You must be attending this event to start a conversation.",
-      403
+    const attendingIds = new Set(
+      rsvps.map((rsvp) => rsvp.user_id)
     );
-  }
 
-  const sharing = checked(await admin.from("student_profiles")
-    .select("user_id,attendee_visible").in("user_id", requiredUserIds).eq("attendee_visible", true));
-  if (requiredUserIds.some((id) => !sharing.some((p) => p.user_id === id))) {
-    throw new ApiError("Enable attendee connections to start a conversation with another opted-in attendee.", 403);
+    if (!attendingIds.has(otherUserId)) {
+      throw new ApiError(
+        "The student must be attending this event to start a conversation.",
+        403
+      );
+    }
+
+    if (!isHost && !attendingIds.has(user.id)) {
+      throw new ApiError(
+        "You must be attending this event to start a conversation.",
+        403
+      );
+    }
+
+    const sharing = checked(await admin.from("student_profiles")
+      .select("user_id,attendee_visible").in("user_id", requiredUserIds).eq("attendee_visible", true));
+    if (requiredUserIds.some((id) => !sharing.some((p) => p.user_id === id))) {
+      throw new ApiError("Enable attendee connections to start a conversation with another opted-in attendee.", 403);
+    }
+
   }
 
   // Retrieve the recipient's profile for the draft window.
   const otherUser = checkedWithLog(
     await admin.from("student_profiles")
-      .select("user_id, display_name, academic_year, major, attendee_visible")
+      .select("user_id, display_name, academic_year, major, attendee_visible, profile_public")
       .eq("user_id", otherUserId)
       .maybeSingle(),
     "Recipient profile query"
   );
 
-  if (!otherUser) {
+  if (!otherUser && !isOrganizerRecipient) {
     throw new ApiError("Student profile not found.", 404);
   }
+  const visibleOtherUser = otherUser?.profile_public
+    ? otherUser
+    : { user_id: otherUserId, display_name: isOrganizerRecipient ? "Organizer" : "Student", academic_year: "", major: "" };
 
   // Normalize the pair so the same two users always reuse
   // the same conversation.
@@ -281,7 +288,7 @@ export const POST = respond(async (request) => {
   if (content === undefined) {
     return {
       conversation: hasMessages ? conversation : null,
-      other_user: otherUser,
+      other_user: visibleOtherUser,
     };
   }
 

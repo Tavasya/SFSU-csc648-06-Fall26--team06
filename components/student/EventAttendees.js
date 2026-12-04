@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { MessageCircle, Users } from "lucide-react";
+import { MessageCircle, UserRound, Users } from "lucide-react";
 import { studentRequest } from "@/components/student/useStudentData";
 
 export default function EventAttendees({ event }) {
@@ -137,7 +137,7 @@ export default function EventAttendees({ event }) {
               </div>
 
               <div className="ga-attendee-info">
-                <strong>{attendee.display_name}</strong>
+                <strong>{attendee.display_name || "Private attendee"}</strong>
 
                 <span>
                   {[
@@ -149,6 +149,7 @@ export default function EventAttendees({ event }) {
                 </span>
               </div>
 
+              {!attendee.is_self && <Link className="ga-button secondary ga-attendee-button" href={`/events/${event.id}/members/${attendee.user_id}`} aria-label={`View ${attendee.display_name || "attendee"} profile`}><UserRound size={15} aria-hidden="true" /> Profile</Link>}
               {attendee.is_self ? (
                 <span className="ga-attendee-you">
                   You
@@ -158,7 +159,7 @@ export default function EventAttendees({ event }) {
                   type="button"
                   className="ga-attendee-message"
                   onClick={() => startConversation(attendee.user_id)}
-                  aria-label={`Message ${attendee.display_name}`}
+                  aria-label={`Message ${attendee.display_name || "attendee"}`}
                 >
                   <MessageCircle size={15} />
                   Message
