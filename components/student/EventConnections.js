@@ -33,12 +33,12 @@ export default function EventConnections({ eventId }) {
     {loading ? <p role="status">Loading attendees…</p> : attendees.length ? <div className="connection-layout">
       <div><h3>Attendees</h3><ul className="connection-list">{attendees.map((person) => <li key={person.user_id}>
         <button type="button" className="connection-person" aria-pressed={selected?.user_id === person.user_id}
-          title={`${person.display_name}${person.major ? ` · ${person.major}` : ""}${person.interests?.length ? ` · ${person.interests.join(", ")}` : ""}`}
+          title={`${person.display_name || "Private attendee"}${person.major ? ` · ${person.major}` : ""}${person.interests?.length ? ` · ${person.interests.join(", ")}` : ""}`}
           onClick={() => setSelected(person)}>
           <span className="connection-avatar" aria-hidden="true" style={{ "--skin": person.avatar_skin_color, "--hair": person.avatar_hair_color, "--shirt": person.avatar_shirt_color }}><span /></span>
-          <span>{person.display_name}<small>{person.major || "Attendee"}</small></span></button></li>)}</ul></div>
-      <div>{selected ? <><h3>{selected.display_name}</h3><p className="ga-muted">{[selected.academic_year, selected.major].filter(Boolean).join(" · ")}</p>
-        <p>Interests: {selected.interests?.join(", ") || "None shared"}</p>
+          <span>{person.display_name || "Private attendee"}<small>{person.major || "Attendee"}</small></span></button></li>)}</ul></div>
+      <div>{selected ? <><h3>{selected.display_name || "Private attendee"}</h3><p className="ga-muted">{[selected.academic_year, selected.major].filter(Boolean).join(" · ")}</p>
+        <p>Interests: {selected.interests?.join(", ") || "None shared"}</p><Link className="ga-button secondary ga-profile-button" href={`/events/${eventId}/members/${selected.user_id}`}>View profile</Link>
         </> : <p>Select an attendee to view their profile.</p>}</div>
     </div> : <p>No other attendees are available yet. Confirm your RSVP and enable connections in your profile to join.</p>}
     <div className="connection-thread"><strong>Event messages</strong><p className="ga-muted">Private conversations with opted-in attendees.</p>

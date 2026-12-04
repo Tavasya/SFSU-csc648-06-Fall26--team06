@@ -954,3 +954,5 @@
   width: fit-content;
   padding: 7px 12px;
 }
+
+.ga-organizer-actions { display: flex; flex-direction: column; align-items: flex-start; }

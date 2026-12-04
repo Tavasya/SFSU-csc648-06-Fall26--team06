@@ -61,6 +61,7 @@ export default async function Page({ params, searchParams }) {
       coverUrl={coverUrl}
       hostName={hostNames.get(event.host_id)}
       isHost={Boolean(user) && user.id === event.host_id}
+      signedIn={Boolean(user)}
       rooms={rooms}
       places={places}
       from={from}

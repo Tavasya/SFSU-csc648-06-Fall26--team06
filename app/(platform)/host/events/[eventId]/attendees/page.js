@@ -19,7 +19,7 @@ export default async function Attendees({ params, searchParams }) {
     <Link href="/host/events">Back to your events</Link>
     {error ? <p role="alert">Could not load attendees. Please try again.</p> : <section className="ga-card">
       <h2>Attending</h2>{attendees?.length ? <ul>{attendees.map((attendee, index) => <li key={attendee.user_id}>
-        <Link href={`/host/events/${id}/attendees?person=${attendee.user_id}`}>{attendee.display_name || `Private attendee ${index + 1}`}</Link>
+        <Link className="ga-button secondary ga-attendee-button" href={`/host/events/${id}/attendees?person=${attendee.user_id}`}>{attendee.display_name || `Private attendee ${index + 1}`}</Link>
       </li>)}</ul> : <p>No attendees yet.</p>}</section>}
     {selected && <SharedProfile profile={selected} />}
   </>;
