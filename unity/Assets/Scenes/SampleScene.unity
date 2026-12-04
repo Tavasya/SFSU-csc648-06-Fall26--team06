@@ -992,6 +992,7 @@ MonoBehaviour:
     m_Bits: 8
   hostPrefab: {fileID: 2458976799995438421, guid: 9eee3fcfb42ffd8459739248a9c9195c, type: 3}
   spaceRadius: 1
+  maxHeightSpawn: 0.1
   maleModel: {fileID: 2761795955432798361, guid: 3cf7863cb298a0743b9a753f66abd505, type: 3}
   femaleModel: {fileID: 4289856370476342940, guid: 2d3fb28eeb4a0ba4fb55da9aacc36974, type: 3}
   maleHost: {fileID: 2458976799995438421, guid: 9eee3fcfb42ffd8459739248a9c9195c, type: 3}
