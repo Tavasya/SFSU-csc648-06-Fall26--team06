@@ -342,6 +342,12 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 2242888416370347441, guid: 33e1aac1913343944858a9a756c831ad, type: 3}
       insertIndex: -1
       addedObject: {fileID: 7054696983326249370}
+    - targetCorrespondingSourceObject: {fileID: 2242888416370347441, guid: 33e1aac1913343944858a9a756c831ad, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2714364655150726921}
+    - targetCorrespondingSourceObject: {fileID: 2242888416370347441, guid: 33e1aac1913343944858a9a756c831ad, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4246971711896207937}
   m_SourcePrefab: {fileID: -3199799093341109342, guid: 33e1aac1913343944858a9a756c831ad, type: 3}
 --- !u!1 &374656001710181491 stripped
 GameObject:
@@ -382,6 +388,46 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Attendee
   userObject: {fileID: 0}
+--- !u!54 &2714364655150726921
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 374656001710181491}
+  serializedVersion: 5
+  m_Mass: 1
+  m_LinearDamping: 0
+  m_AngularDamping: 0.05
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 1
+  m_IsKinematic: 0
+  m_Interpolate: 0
+  m_Constraints: 84
+  m_CollisionDetection: 0
+--- !u!114 &4246971711896207937
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 374656001710181491}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4080fb88bd9b41d45b154fd96c1bee19, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AttendeeMovement
+  newTargetRange: 5
 --- !u!137 &4431385365927520392 stripped
 SkinnedMeshRenderer:
   m_CorrespondingSourceObject: {fileID: -6382677073994323638, guid: 33e1aac1913343944858a9a756c831ad, type: 3}

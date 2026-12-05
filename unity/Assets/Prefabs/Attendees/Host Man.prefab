@@ -586,6 +586,12 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 2242888416370347441, guid: 88780c74a4c2a5d46975ead8004b9b74, type: 3}
       insertIndex: -1
       addedObject: {fileID: 7589604817902115166}
+    - targetCorrespondingSourceObject: {fileID: 2242888416370347441, guid: 88780c74a4c2a5d46975ead8004b9b74, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4852108864166400180}
+    - targetCorrespondingSourceObject: {fileID: 2242888416370347441, guid: 88780c74a4c2a5d46975ead8004b9b74, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6912078704461140349}
   m_SourcePrefab: {fileID: -3199799093341109342, guid: 88780c74a4c2a5d46975ead8004b9b74, type: 3}
 --- !u!4 &768491420662527685 stripped
 Transform:
@@ -641,3 +647,43 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1, y: 1.8383998, z: 0.41832605}
   m_Center: {x: 0, y: 0.924878, z: 0.0733875}
+--- !u!54 &4852108864166400180
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6476252759541092028}
+  serializedVersion: 5
+  m_Mass: 1
+  m_LinearDamping: 0
+  m_AngularDamping: 0.05
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 1
+  m_IsKinematic: 0
+  m_Interpolate: 0
+  m_Constraints: 84
+  m_CollisionDetection: 0
+--- !u!114 &6912078704461140349
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6476252759541092028}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4080fb88bd9b41d45b154fd96c1bee19, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AttendeeMovement
+  newTargetRange: 5

@@ -148,12 +148,17 @@ public class SpawnRSVP : MonoBehaviour
     }
 
     // store renderer references
+    foreach (Renderer renderer in room.GetComponentsInChildren<MeshRenderer>())
+    {
+        GameObject holder = renderer != null ? renderer.gameObject : null;
+        if (holder != null && holder.GetComponent<MeshCollider>() == null)
+        {
+            holder.AddComponent<MeshCollider>(); // Add a MeshCollider to the loaded model
+        }
+    }
+
     Renderer meshRenderer = room.GetComponentInChildren<MeshRenderer>();
     GameObject meshHolder = meshRenderer != null ? meshRenderer.gameObject : null;
-    if (meshHolder != null && meshHolder.GetComponent<MeshCollider>() == null)
-    {
-        meshHolder.AddComponent<MeshCollider>(); // Add a MeshCollider to the loaded model
-    }
 
     if (meshRenderer == null)
     {
