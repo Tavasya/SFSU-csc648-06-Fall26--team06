@@ -138,10 +138,17 @@ function RoomPage() {
 
     // Expose global functions called by Unity.
 
-        // called when user clicks on avatar
-        window.openUserProfile = function(userId) {
-            // console.log("Browser received id: ", userId);
-            // TODO: Implement navigation to the user's profile page
+        // Navigates to the user's profile page in a new tab.
+        window.openUserProfile = function(userInfo) {
+            if (eventId == null || userInfo == null) return;
+
+            const [type, userId] = userInfo.split(',');
+            if (type == null || userId == null) return;
+
+            if (type == "attendee")
+                window.open(`/events/${eventId}/members/${userId}`, '_blank');
+            else 
+                window.open(`/organizers/${userId}`, '_blank');
         }
 
         // called when unity finishes rendering 3d room scan

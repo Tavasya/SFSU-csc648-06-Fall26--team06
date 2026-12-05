@@ -38,6 +38,7 @@ public class SpawnRSVP : MonoBehaviour
   [SerializeField] private LayerMask attendeeLayer;
   [SerializeField] private GameObject hostPrefab;
   [SerializeField] private float spaceRadius = 1f; // Minimum distance between attendees
+  [SerializeField] private float maxHeightSpawn = 0.15f; 
 
   [Header("Models")]
   [SerializeField] private GameObject maleModel;
@@ -147,12 +148,17 @@ public class SpawnRSVP : MonoBehaviour
     }
 
     // store renderer references
+    foreach (Renderer renderer in room.GetComponentsInChildren<MeshRenderer>())
+    {
+        GameObject holder = renderer != null ? renderer.gameObject : null;
+        if (holder != null && holder.GetComponent<MeshCollider>() == null)
+        {
+            holder.AddComponent<MeshCollider>(); // Add a MeshCollider to the loaded model
+        }
+    }
+
     Renderer meshRenderer = room.GetComponentInChildren<MeshRenderer>();
     GameObject meshHolder = meshRenderer != null ? meshRenderer.gameObject : null;
-    if (meshHolder != null && meshHolder.GetComponent<MeshCollider>() == null)
-    {
-        meshHolder.AddComponent<MeshCollider>(); // Add a MeshCollider to the loaded model
-    }
 
     if (meshRenderer == null)
     {
@@ -185,7 +191,12 @@ public class SpawnRSVP : MonoBehaviour
 
     // spawn at lowest floor found
     if (Physics.Raycast(rayOrigin, Vector3.down, out RaycastHit hit, 100f))
-      return hit.point;
+    {
+        float maxAllowedHeight = bounds.min.y + bounds.size.y * maxHeightSpawn;
+
+        if (hit.point.y <= maxAllowedHeight)
+            return hit.point;
+    }
 
     Debug.Log("No valid position found. Check for collider");
     return Vector3.zero; // Return zero vector if no valid position is found
@@ -234,6 +245,7 @@ public class SpawnRSVP : MonoBehaviour
       UserObject data = ScriptableObject.CreateInstance<UserObject>();
       data.username = rsvp.username;
       data.id = rsvp.id;
+      data.isHost = isHost;
       attendeeScript.UpdateAttendeeInfo(data);
 
       // Update attendee visual
