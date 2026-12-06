@@ -428,6 +428,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AttendeeMovement
   newTargetRange: 5
+  moveSpeed: 0.8
+  rotationSpeed: 200
+  arriveDistance: 0.5
+  stopDistance: 0.8
+  checkHeight: 0.5
+  checkRadius: 0.25
+  obstacleMask:
+    serializedVersion: 2
+    m_Bits: 1
 --- !u!137 &4431385365927520392 stripped
 SkinnedMeshRenderer:
   m_CorrespondingSourceObject: {fileID: -6382677073994323638, guid: 33e1aac1913343944858a9a756c831ad, type: 3}

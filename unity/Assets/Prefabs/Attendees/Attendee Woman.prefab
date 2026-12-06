@@ -438,3 +438,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AttendeeMovement
   newTargetRange: 5
+  moveSpeed: 0.8
+  rotationSpeed: 200
+  arriveDistance: 0.5
+  stopDistance: 0.8
+  checkHeight: 0.5
+  checkRadius: 0.25
+  obstacleMask:
+    serializedVersion: 2
+    m_Bits: 1
