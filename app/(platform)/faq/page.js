@@ -95,6 +95,28 @@ const SECTIONS = [
     ],
   },
   {
+    title: "Avatars, messages and notifications",
+    icon: "connect",
+    questions: [
+      [
+        "How do I customize my 3D avatar?",
+        "Open Your profile and pick a gender presentation plus skin, hair, shirt and pants colors. The 3D preview updates as you choose, and you can drag it to turn it around. Your avatar appears on your profile, to organizers of events you attend, and inside 3D room previews where attendees show up as their avatars.",
+      ],
+      [
+        "Can I message other students before an event?",
+        "Yes. Turn on Connect with event attendees in Your profile, then RSVP Attending. On the event's connections page you can see other opted-in attendees and start a private conversation, for example to find someone to go with. Your email is never shared.",
+      ],
+      [
+        "Can I message an event organizer?",
+        "Yes. Open any event and choose Message organizer to ask a question before you go. All your conversations are under Messages.",
+      ],
+      [
+        "What notifications does GatorAid send?",
+        "Email notifications are off by default. In Your profile you can turn on alerts for event cancellations, updates to an event's time, location or details, and reminders for upcoming events you saved or RSVP'd to.",
+      ],
+    ],
+  },
+  {
     title: "Hosting events",
     icon: "hosting",
     questions: [
@@ -114,6 +136,10 @@ const SECTIONS = [
         "Can I see who is coming?",
         "You can see how many students are attending, interested or saved your event on Your events, under For organizers. You can also view attendees and their avatars. Names and profile details appear only when an attendee enables profile sharing.",
       ],
+      [
+        "Can I see the demographics of my attendees?",
+        "Yes. Your events shows an Attendee demographics breakdown by academic year and major across everyone attending your events. It's anonymous: it only uses optional profile details, and a group is shown only when it has at least five attendees and five responses.",
+      ],
     ],
   },
 ];
@@ -127,7 +153,7 @@ export default function Page() {
         </span>
         <span className="ga-about-eyebrow">FAQ</span>
         <h1>Questions? We&apos;ve got answers.</h1>
-        <p>Everything you need to know about finding, saving and hosting events on GatorAid.</p>
+        <p>Everything you need to know about finding, saving and hosting events, connecting with other students, and customizing your avatar on GatorAid.</p>
       </header>
 
       <FaqBrowser sections={SECTIONS} />

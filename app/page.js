@@ -7,7 +7,8 @@
  *
  * PURPOSE:
  * The GatorAid homepage (/). Explains the problem GatorAid solves, highlights
- * the features that set it apart (schedule fit, campus map, Allison), and
+ * the features that set it apart (schedule fit, campus map, 3D rooms and
+ * avatars, messaging, Allison), and
  * previews real published events happening this week.
  *
  * Lives outside the (platform) route group, so it has its own top bar instead
@@ -18,13 +19,17 @@ import Link from "next/link";
 import {
   Accessibility,
   ArrowRight,
+  Flame,
+  Heart,
   Briefcase,
   BellRing,
+  Bell,
   BookmarkCheck,
   Box,
   CalendarCheck2,
   CalendarDays,
   CalendarX2,
+  ChartColumn,
   Check,
   Clock,
   Compass,
@@ -33,9 +38,12 @@ import {
   MapPin,
   Megaphone,
   MessageSquareText,
+  MessagesSquare,
+  PersonStanding,
   Search,
   Sparkles,
   Upload,
+  UserRound,
   Users,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
@@ -46,7 +54,7 @@ import RoomPreview from "@/components/home/RoomPreview";
 import ScrollReveal from "@/components/home/ScrollReveal";
 import HeroCircles from "@/components/home/HeroCircles";
 import { loadMapEvents } from "@/lib/map/page-data";
-import { QUICK_LINKS, homeEventCard, pickHomeEvents } from "@/lib/home/home";
+import { HOME_EVENT_COUNT, QUICK_LINKS, homeEventCard, pickHomeEvents } from "@/lib/home/home";
 import { bannerFor, bannerStyle } from "@/lib/events/banner";
 import "./home.css";
 
@@ -122,6 +130,54 @@ const MORE = [
     text: "Create, preview and publish events, and track RSVPs.",
     href: "/host/events",
   },
+  {
+    Icon: PersonStanding,
+    title: "Your 3D avatar",
+    text: "Customize your avatar and show up as yourself in 3D rooms.",
+    href: "/profile",
+  },
+  {
+    Icon: MessagesSquare,
+    title: "Messages",
+    text: "Chat with attendees and organizers before an event.",
+    href: "/messages",
+  },
+  {
+    Icon: Bell,
+    title: "Notifications",
+    text: "Email alerts for cancellations, updates and reminders.",
+    href: "/profile#notifications",
+  },
+  {
+    Icon: ChartColumn,
+    title: "Audience insights",
+    text: "Hosts see anonymous attendee breakdowns by year and major.",
+    href: "/host/events",
+  },
+  {
+    Icon: Flame,
+    title: "Popular on campus",
+    text: "See which events students are saving and RSVPing to most.",
+    href: "#popular",
+  },
+  {
+    Icon: Accessibility,
+    title: "Accessibility filters",
+    text: "Find events with wheelchair access or ASL interpretation.",
+    href: "/events",
+  },
+  {
+    Icon: Heart,
+    title: "Your interests",
+    text: "Pick what you're into to get recommendations that fit.",
+    href: "/interests",
+  },
+  {
+    Icon: UserRound,
+    title: "Organizer profiles",
+    text: "See who's hosting, their avatar and their upcoming events.",
+    href: "/events",
+  },
 ];
 
 // Short versions of the values on /about-gatoraid.
@@ -177,7 +233,7 @@ async function loadEvents() {
     const scores = new Map((popularity.data || []).map((row) => [row.event_id, Number(row.score)]));
 
     return { ...pickHomeEvents(events, now), categories: categories ?? [],
-      popular: popularity.error ? [] : [...events].sort((a, b) => (scores.get(b.id) ?? 0) - (scores.get(a.id) ?? 0)).slice(0, SHOWN) };
+      popular: popularity.error ? [] : [...events].sort((a, b) => (scores.get(b.id) ?? 0) - (scores.get(a.id) ?? 0)).slice(0, HOME_EVENT_COUNT) };
   } catch (error) {
     console.warn("Homepage events unavailable:", error.message);
     return { events: [], isThisWeek: true, categories: [] };
@@ -347,6 +403,15 @@ export default async function Home() {
               cta="Ask Allison"
               visual={<AssistantVisual />}
             />
+            <Feature
+              Icon={MessagesSquare}
+              label="Connect before you go"
+              title="Meet people before you walk in the door"
+              text="Design your own 3D avatar, then opt in to connect with other students attending the same event. Message them to find someone to go with, or message the organizer with a question. In 3D room previews, you can even see who's coming as their avatars."
+              href="/profile"
+              cta="Customize your avatar"
+              visual={<ConnectVisual />}
+            />
 
             <div className="home-more">
               {MORE.map(({ Icon, title, text, href }) => (
@@ -363,7 +428,7 @@ export default async function Home() {
         </section>
 
         {/* Real events */}
-        {popular.length > 0 && <section className="home-section"><div className="site-wrap">
+        {popular.length > 0 && <section className="home-section" id="popular"><div className="site-wrap">
           <div className="home-events-head"><div><p className="home-eyebrow">Discover campus</p><h2>Popular on campus</h2>
             <p>Ranked by saves and RSVPs.</p></div><Link className="home-link" href="/events">Explore and sort events <ArrowRight size={15} /></Link></div>
           <div className="home-events">{popular.map((event) => <EventCard key={event.id} event={event} categories={categories} />)}</div>
@@ -453,7 +518,9 @@ export default async function Home() {
                 <h2>Running a club or a campus event?</h2>
                 <p>
                   Create a page in minutes, preview it before it goes live,
-                  and see how many students saved or RSVP&apos;d.
+                  see how many students saved or RSVP&apos;d, answer their
+                  messages, and learn who your audience is with anonymous
+                  demographics by academic year and major.
                 </p>
               </div>
               <Link className="home-button light" href="/host/events/new">
@@ -613,6 +680,27 @@ function ScheduleVisual() {
           )}
         </div>
       ))}
+    </div>
+  );
+}
+
+function ConnectVisual() {
+  return (
+    <div className="home-panel home-chat">
+      <div className="home-interests">
+        <small>Attending Hack Night</small>
+        <span>Maya · Junior</span>
+        <span>Leo · Computer Science</span>
+      </div>
+      <div className="home-bubble me">Hey! Want to meet up before Hack Night?</div>
+      <div className="home-bubble">
+        <div>
+          Yes! I&apos;ll be outside Thornton Hall at 3:15.
+          <div className="home-chat-event">
+            <Bell size={14} /> Reminder: Hack Night starts at 3:30
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
