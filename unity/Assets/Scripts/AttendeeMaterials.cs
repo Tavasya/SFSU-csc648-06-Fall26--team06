@@ -14,6 +14,7 @@ public class AttendeeMaterials : MonoBehaviour
     public List<MaterialTarget> skin;
     public List<MaterialTarget> hair;
     public List<MaterialTarget> shirt;
+    public List<MaterialTarget> pants;
 
 
     // sets a list of materials to the desired material

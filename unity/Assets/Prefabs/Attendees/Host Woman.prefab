@@ -51,7 +51,10 @@ MonoBehaviour:
   hair:
   - renderer: {fileID: 4431385365927520392}
     materialIndex: 3
-  shirt: []
+  shirt:
+  - renderer: {fileID: 4431385365927520392}
+    materialIndex: 0
+  pants: []
 --- !u!1001 &1878947207226360258
 PrefabInstance:
   m_ObjectHideFlags: 0

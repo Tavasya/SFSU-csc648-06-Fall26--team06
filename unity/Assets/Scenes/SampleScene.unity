@@ -998,25 +998,31 @@ MonoBehaviour:
   maleHost: {fileID: 2458976799995438421, guid: 9eee3fcfb42ffd8459739248a9c9195c, type: 3}
   femaleHost: {fileID: 8748464039888992419, guid: 7ecd29fe41b77a4409f54d72e781aeb9, type: 3}
   skinMatches:
-  - colorName: Fair
+  - colorName: '#f6d7c3'
     material: {fileID: 2100000, guid: 85c3d0240fed7844a97328c7eb7700ac, type: 2}
-  - colorName: Light
+  - colorName: '#ebc1a0'
     material: {fileID: 2100000, guid: 6edd52dc14a516444bc2a94c5a40f88f, type: 2}
-  - colorName: Medium
+  - colorName: '#d29e77'
     material: {fileID: 2100000, guid: 8ac17c254c720a94db99f9a2e1bb8595, type: 2}
-  - colorName: Tan
+  - colorName: '#a9714b'
     material: {fileID: 2100000, guid: 1aa452c40288fae489202eae76ce5357, type: 2}
-  - colorName: Deep
+  - colorName: '#7c4f33'
     material: {fileID: 2100000, guid: f760f42bd04d2704aad3b7282ad8e964, type: 2}
-  - colorName: Rich
+  - colorName: '#4e3222'
     material: {fileID: 2100000, guid: 9b6e840a118e5014bb053f881ba5faaf, type: 2}
   outfitMaterials:
-  - {fileID: 2100000, guid: 5a1cc07b544661f4ab2aaf1d9b3be84d, type: 2}
-  - {fileID: 2100000, guid: fc4d109373ffd944f8af3b850ed60215, type: 2}
-  - {fileID: 2100000, guid: f2997c466d97a0c43aad1e5b1ffbbd87, type: 2}
   - {fileID: 2100000, guid: b9bf60b960782464a820192f81683d0d, type: 2}
+  - {fileID: 2100000, guid: f2997c466d97a0c43aad1e5b1ffbbd87, type: 2}
+  - {fileID: 2100000, guid: dc4e1651b63f0b14994db18a7e9d9fd2, type: 2}
+  - {fileID: 2100000, guid: da001a648e22e164b93fb21f179cf58d, type: 2}
+  - {fileID: 2100000, guid: e2e88765406698e4ebf6a395c368141d, type: 2}
+  - {fileID: 2100000, guid: fc4d109373ffd944f8af3b850ed60215, type: 2}
+  - {fileID: 2100000, guid: 4cc96fdc02c922546bd92324c69dbd8f, type: 2}
   - {fileID: 2100000, guid: 99553f83357fe27488a6d552f7bae0e8, type: 2}
-  - {fileID: 2100000, guid: dcd78e090b064904588504a18ad03d40, type: 2}
+  - {fileID: 2100000, guid: 5a1cc07b544661f4ab2aaf1d9b3be84d, type: 2}
+  - {fileID: 2100000, guid: ca5dd71f028a7ca48815d2087da41d5c, type: 2}
+  - {fileID: 2100000, guid: 43578c1b46067e041b025e76b0751125, type: 2}
+  - {fileID: 2100000, guid: 562362aebc9de2b47a6c5e4ea72f4102, type: 2}
   hairMaterials:
   - {fileID: 2100000, guid: dcd78e090b064904588504a18ad03d40, type: 2}
   - {fileID: 2100000, guid: 546f74fb161745747ab2f66e0b646744, type: 2}

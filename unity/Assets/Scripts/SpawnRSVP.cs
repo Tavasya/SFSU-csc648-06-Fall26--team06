@@ -14,6 +14,7 @@ public class CustomizationData
     public string skinColor;
     public string outfitColor;
     public string hairColor;
+    public string pantColor;
     public string gender;
 }
 
@@ -54,77 +55,83 @@ public class SpawnRSVP : MonoBehaviour
   
 
   // Testing
-  private string testJson = @"
-  {
-      ""hostData"": {
-          ""id"": ""host_001"",
-          ""username"": ""ProfessorSmith"",
-          ""profilePictureUrl"": ""https://example.com/professor-smith.png"",
-          ""customization"": {
-              ""skinColor"": ""Rich"",
-              ""outfitColor"": ""Navy"",
-              ""hairColor"": ""Gray"",
-              ""gender"": ""M""
-          }
-      },
-      ""rsvps"": [
-          {
-              ""id"": ""user_001"",
-              ""username"": ""Alice"",
-              ""profilePictureUrl"": ""https://example.com/alice.png"",
-              ""customization"": {
-                  ""skinColor"": ""Fair"",
-                  ""outfitColor"": ""Blue"",
-                  ""hairColor"": ""Blonde"",
-                  ""gender"": ""F""
-              }
-          },
-          {
-              ""id"": ""user_002"",
-              ""username"": ""Bob"",
-              ""profilePictureUrl"": ""https://example.com/bob.png"",
-              ""customization"": {
-                  ""skinColor"": ""Light"",
-                  ""outfitColor"": ""Red"",
-                  ""hairColor"": ""Brown"",
-                  ""gender"": ""M""
-              }
-          },
-          {
-              ""id"": ""user_003"",
-              ""username"": ""Charlie"",
-              ""profilePictureUrl"": ""https://example.com/charlie.png"",
-              ""customization"": {
-                  ""skinColor"": ""Medium"",
-                  ""outfitColor"": ""Green"",
-                  ""hairColor"": ""Black"",
-                  ""gender"": ""NB""
-              }
-          },
-          {
-              ""id"": ""user_004"",
-              ""username"": ""Diana"",
-              ""profilePictureUrl"": ""https://example.com/diana.png"",
-              ""customization"": {
-                  ""skinColor"": ""Tan"",
-                  ""outfitColor"": ""Purple"",
-                  ""hairColor"": ""Red"",
-                  ""gender"": ""F""
-              }
-          },
-          {
-              ""id"": ""user_005"",
-              ""username"": ""Ethan"",
-              ""profilePictureUrl"": ""https://example.com/ethan.png"",
-              ""customization"": {
-                  ""skinColor"": ""Deep"",
-                  ""outfitColor"": ""Black"",
-                  ""hairColor"": ""Gray"",
-                  ""gender"": ""M""
-              }
-          }
-      ]
-  }";
+private string testJson = @"
+{
+    ""hostData"": {
+        ""id"": ""host_001"",
+        ""username"": ""ProfessorSmith"",
+        ""profilePictureUrl"": ""https://example.com/professor-smith.png"",
+        ""customization"": {
+            ""skinColor"": ""#4e3222"",
+            ""outfitColor"": ""#1b1925"",
+            ""hairColor"": ""#e8d3a2"",
+            ""pantColor"": ""#7b8494"",
+            ""gender"": ""M""
+        }
+    },
+    ""rsvps"": [
+        {
+            ""id"": ""user_001"",
+            ""username"": ""Alice"",
+            ""profilePictureUrl"": ""https://example.com/alice.png"",
+            ""customization"": {
+                ""skinColor"": ""#f6d7c3"",
+                ""outfitColor"": ""#3070ea"",
+                ""hairColor"": ""#e8d3a2"",
+                ""pantColor"": ""#1b1925"",
+                ""gender"": ""F""
+            }
+        },
+        {
+            ""id"": ""user_002"",
+            ""username"": ""Bob"",
+            ""profilePictureUrl"": ""https://example.com/bob.png"",
+            ""customization"": {
+                ""skinColor"": ""#ebc1a0"",
+                ""outfitColor"": ""#dc4438"",
+                ""hairColor"": ""#6b4226"",
+                ""pantColor"": ""#3070ea"",
+                ""gender"": ""M""
+            }
+        },
+        {
+            ""id"": ""user_003"",
+            ""username"": ""Charlie"",
+            ""profilePictureUrl"": ""https://example.com/charlie.png"",
+            ""customization"": {
+                ""skinColor"": ""#d29e77"",
+                ""outfitColor"": ""#1f9d63"",
+                ""hairColor"": ""#2b1d16"",
+                ""pantColor"": ""#694b36"",
+                ""gender"": ""NB""
+            }
+        },
+        {
+            ""id"": ""user_004"",
+            ""username"": ""Diana"",
+            ""profilePictureUrl"": ""https://example.com/diana.png"",
+            ""customization"": {
+                ""skinColor"": ""#a9714b"",
+                ""outfitColor"": ""#7858ba"",
+                ""hairColor"": ""#c08a3e"",
+                ""pantColor"": ""#ffffff"",
+                ""gender"": ""F""
+            }
+        },
+        {
+            ""id"": ""user_005"",
+            ""username"": ""Ethan"",
+            ""profilePictureUrl"": ""https://example.com/ethan.png"",
+            ""customization"": {
+                ""skinColor"": ""#7c4f33"",
+                ""outfitColor"": ""#1b1925"",
+                ""hairColor"": ""#7858ba"",
+                ""pantColor"": ""#e8ac0a"",
+                ""gender"": ""M""
+            }
+        }
+    ]
+}";
 
 
   // Method used in editor to test spawn functionality
@@ -301,6 +308,14 @@ public class SpawnRSVP : MonoBehaviour
           if (shirtMaterial != null)
               materials.SetMaterial(materials.shirt, shirtMaterial);
       }
+
+        if (materials.pants != null && materials.pants.Count > 0)
+        {
+            Material pantMaterial = GetMaterialFromName(data.pantColor, outfitMaterials);
+            if (pantMaterial != null)
+                materials.SetMaterial(materials.pants, pantMaterial);
+        }
+
 
   }
 
