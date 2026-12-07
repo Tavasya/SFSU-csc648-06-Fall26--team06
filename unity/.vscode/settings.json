@@ -67,5 +67,5 @@
         "*.sln": "*.csproj",
         "*.slnx": "*.csproj"
     },
-    "dotnet.defaultSolution": "Room Navigator.slnx"
+    "dotnet.defaultSolution": "unity.slnx"
 }

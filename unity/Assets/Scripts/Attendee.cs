@@ -27,6 +27,7 @@ public class Attendee : Interactable
       Debug.LogError("UserObject is null. Cannot interact with attendee.");
       return;
     }
-    WebBridge.ShowProfile(userObject.id);
+    
+    WebBridge.ShowProfile($"{(userObject.isHost ? "host" : "attendee")},{userObject.id}");
   }
 }
