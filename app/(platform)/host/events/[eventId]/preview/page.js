@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { pageContext, options } from "@/lib/events/page-data";
 import Access from "@/components/gatoraid/Access";
 import EventDetails from "@/components/gatoraid/EventDetails";
+import { eventPhase } from "@/lib/events/details";
 import PublishBar from "@/components/gatoraid/PublishBar";
 import { toCampusPlaces } from "@/lib/map/places";
 /**
@@ -46,6 +47,7 @@ export default async function Page({ params }) {
         hostName={host.display_name}
         coverUrl={coverUrl}
         places={toCampusPlaces(locations)}
+        phase={eventPhase(event)}
       />
     </>
   );
