@@ -175,7 +175,7 @@ export default function EventForm({
         if (!published.ok)
           throw new Error(
             result.error ||
-              "Could not publish. Your draft has been saved; try again.",
+              "Could not publish. Your draft has been saved, so try again.",
           );
       }
       router.push(

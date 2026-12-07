@@ -115,7 +115,7 @@ export function VenuePreview({ event, onClose }) {
       <header>
         <div>
           <h3><Box size={15} /> 3D preview · {event.locations?.building_name}</h3>
-          <p className="ga-muted">A scanned room in this building; it may not be the exact room for {event.title}.</p>
+          <p className="ga-muted">A scanned room in this building. It may not be the exact room for {event.title}.</p>
         </div>
         <button type="button" className="ga-assistant-icon-button" onClick={onClose} aria-label="Close 3D preview">
           <X size={16} />

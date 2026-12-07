@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
-import { MessageCircle, Send, ArrowLeft } from "lucide-react";
+import { MessageCircle, Send, ArrowLeft, Check, CheckCheck } from "lucide-react";
+import { receiptLabel, unreadBadge } from "@/lib/messages/receipts";
 import { createClient } from "@/lib/supabase/client";
 import { studentRequest } from "@/components/student/useStudentData";
 
@@ -469,10 +470,11 @@ function ConversationView() {
 
                     {conversation.unread_count > 0 && (
                       <span
-                        className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#65449B]"
-                        title="Unread messages"
-                        aria-label="Unread messages"
-                      />
+                        className="message-unread-badge"
+                        aria-label={`${conversation.unread_count} unread ${conversation.unread_count === 1 ? "message" : "messages"}`}
+                      >
+                        {unreadBadge(conversation.unread_count)}
+                      </span>
                     )}
                   </div>
 
@@ -565,16 +567,18 @@ function ConversationView() {
                         {message.content}
                       </p>
 
-                      <span className="mt-1 block text-right text-[10px] opacity-70">
+                      <span className="message-meta">
                         {new Date(message.created_at).toLocaleTimeString([], {
                           hour: "numeric",
                           minute: "2-digit",
                         })}
 
-                        {message.sender_id === currentUserId &&
-                          message.read_receipt
-                          ? " · Read"
-                          : ""}
+                        {receiptLabel(message, currentUserId) && (
+                          <span className={`message-receipt is-${receiptLabel(message, currentUserId).toLowerCase()}`}>
+                            {message.read_receipt ? <CheckCheck size={13} aria-hidden="true" /> : <Check size={13} aria-hidden="true" />}
+                            {receiptLabel(message, currentUserId)}
+                          </span>
+                        )}
                       </span>
                     </div>
                   </div>

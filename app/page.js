@@ -19,17 +19,14 @@ import Link from "next/link";
 import {
   Accessibility,
   ArrowRight,
-  Flame,
-  Heart,
   Briefcase,
   BellRing,
   Bell,
-  BookmarkCheck,
   Box,
   CalendarCheck2,
   CalendarDays,
+  Flame,
   CalendarX2,
-  ChartColumn,
   Check,
   Clock,
   Compass,
@@ -39,12 +36,8 @@ import {
   Megaphone,
   MessageSquareText,
   MessagesSquare,
-  PersonStanding,
   Search,
   Sparkles,
-  Upload,
-  UserRound,
-  Users,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import SiteHeader from "@/components/gatoraid/SiteHeader";
@@ -105,80 +98,6 @@ const AUDIENCES = [
   },
 ];
 
-const MORE = [
-  {
-    Icon: Upload,
-    title: "Schedule scanner",
-    text: "Scan your class schedule, then add work and other commitments.",
-    href: "/schedule",
-  },
-  {
-    Icon: BookmarkCheck,
-    title: "Your plans",
-    text: "Everything you saved or RSVP'd to, in one list.",
-    href: "/saved",
-  },
-  {
-    Icon: CalendarDays,
-    title: "Your calendar",
-    text: "Your schedule and events in one weekly view.",
-    href: "/calendar",
-  },
-  {
-    Icon: Users,
-    title: "For organizers",
-    text: "Create, preview and publish events, and track RSVPs.",
-    href: "/host/events",
-  },
-  {
-    Icon: PersonStanding,
-    title: "Your 3D avatar",
-    text: "Customize your avatar and show up as yourself in 3D rooms.",
-    href: "/profile",
-  },
-  {
-    Icon: MessagesSquare,
-    title: "Messages",
-    text: "Chat with attendees and organizers before an event.",
-    href: "/messages",
-  },
-  {
-    Icon: Bell,
-    title: "Notifications",
-    text: "Email alerts for cancellations, updates and reminders.",
-    href: "/profile#notifications",
-  },
-  {
-    Icon: ChartColumn,
-    title: "Audience insights",
-    text: "Hosts see anonymous attendee breakdowns by year and major.",
-    href: "/host/events",
-  },
-  {
-    Icon: Flame,
-    title: "Popular on campus",
-    text: "See which events students are saving and RSVPing to most.",
-    href: "#popular",
-  },
-  {
-    Icon: Accessibility,
-    title: "Accessibility filters",
-    text: "Find events with wheelchair access or ASL interpretation.",
-    href: "/events",
-  },
-  {
-    Icon: Heart,
-    title: "Your interests",
-    text: "Pick what you're into to get recommendations that fit.",
-    href: "/interests",
-  },
-  {
-    Icon: UserRound,
-    title: "Organizer profiles",
-    text: "See who's hosting, their avatar and their upcoming events.",
-    href: "/events",
-  },
-];
 
 // Short versions of the values on /about-gatoraid.
 const VALUES = [
@@ -233,7 +152,9 @@ async function loadEvents() {
     const scores = new Map((popularity.data || []).map((row) => [row.event_id, Number(row.score)]));
 
     return { ...pickHomeEvents(events, now), categories: categories ?? [],
-      popular: popularity.error ? [] : [...events].sort((a, b) => (scores.get(b.id) ?? 0) - (scores.get(a.id) ?? 0)).slice(0, HOME_EVENT_COUNT) };
+      // Only events someone saved or RSVP'd to count as popular.
+      popular: popularity.error ? [] : events.filter((event) => (scores.get(event.id) ?? 0) > 0)
+        .sort((a, b) => scores.get(b.id) - scores.get(a.id)).slice(0, HOME_EVENT_COUNT) };
   } catch (error) {
     console.warn("Homepage events unavailable:", error.message);
     return { events: [], isThisWeek: true, categories: [] };
@@ -413,61 +334,69 @@ export default async function Home() {
               visual={<ConnectVisual />}
             />
 
-            <div className="home-more">
-              {MORE.map(({ Icon, title, text, href }) => (
-                <Link className="home-more-item" href={href} key={title}>
-                  <Icon size={18} />
-                  <div>
-                    <h3>{title}</h3>
-                    <p>{text}</p>
-                  </div>
-                </Link>
-              ))}
-            </div>
           </div>
         </section>
 
-        {/* Real events */}
-        {popular.length > 0 && <section className="home-section" id="popular"><div className="site-wrap">
-          <div className="home-events-head"><div><p className="home-eyebrow">Discover campus</p><h2>Popular on campus</h2>
-            <p>Ranked by saves and RSVPs.</p></div><Link className="home-link" href="/events">Explore and sort events <ArrowRight size={15} /></Link></div>
-          <div className="home-events">{popular.map((event) => <EventCard key={event.id} event={event} categories={categories} />)}</div>
-        </div></section>}
-        <section className="home-section">
+        {/* Real events: popular and this week, in one section */}
+        <section className="home-section home-discover" id="popular">
           <div className="site-wrap">
-            <div className="home-events-head">
-              <div>
-                <p className="home-eyebrow">
-                  {isThisWeek ? "This week at San Francisco State" : "Coming up at San Francisco State"}
-                </p>
-                <h2>
-                  {isThisWeek ? "Happening this week" : "Next on campus"}
-                </h2>
-              </div>
-              <Link className="home-link" href={QUICK_LINKS.explore}>
-                See all events <ArrowRight size={15} />
-              </Link>
-            </div>
-
-            {events.length > 0 ? (
-              <div className="home-events">
-                {events.map((event) => (
-                  <EventCard
-                    event={event}
-                    categories={categories}
-                    key={event.id}
+            <div className="home-discover-group">
+                <div className="home-events-head">
+                  <div>
+                    <p className="home-eyebrow">Popular on campus</p>
+                    <h2>What students are saving</h2>
+                    <p className="home-events-sub">Ranked by saves and RSVPs.</p>
+                  </div>
+                  <Link className="home-link" href={QUICK_LINKS.explore}>
+                    See all events <ArrowRight size={15} />
+                  </Link>
+                </div>
+                {popular.length > 0 ? (
+                  <div className="home-events">
+                    {popular.map((event, index) => (
+                      <EventCard key={event.id} event={event} categories={categories} rank={index + 1} />
+                    ))}
+                  </div>
+                ) : (
+                  <HomeEmpty
+                    Icon={Flame}
+                    title="Nothing's trending yet"
+                    text="Events show up here once students start saving and RSVPing. Be one of the first."
+                    href={QUICK_LINKS.explore}
+                    cta="Browse events"
                   />
-                ))}
+                )}
               </div>
-            ) : (
-              <div className="home-empty">
-                <CalendarDays size={28} />
-                <p>No upcoming events yet. Check back soon, or host one.</p>
-                <Link className="home-button ghost" href="/host/events/new">
-                  Host an event
+
+            <div className="home-discover-group">
+              <div className="home-events-head">
+                <div>
+                  <p className="home-eyebrow">
+                    {isThisWeek ? "This week at San Francisco State" : "Coming up at San Francisco State"}
+                  </p>
+                  <h2>{isThisWeek ? "Happening this week" : "Next on campus"}</h2>
+                </div>
+                <Link className="home-link" href={QUICK_LINKS.explore}>
+                  See all events <ArrowRight size={15} />
                 </Link>
               </div>
-            )}
+
+              {events.length > 0 ? (
+                <div className="home-events">
+                  {events.map((event) => (
+                    <EventCard event={event} categories={categories} key={event.id} />
+                  ))}
+                </div>
+              ) : (
+                <HomeEmpty
+                  Icon={CalendarDays}
+                  title={isThisWeek ? "A quiet week on campus" : "No upcoming events yet"}
+                  text="Nothing is scheduled right now. Check back soon, or put something on the calendar yourself."
+                  href="/host/events/new"
+                  cta="Host an event"
+                />
+              )}
+            </div>
 
             {map && <ProjectStats map={map} />}
           </div>
@@ -583,13 +512,30 @@ function Feature({ Icon, label, title, text, href, cta, visual, reverse }) {
   );
 }
 
-function EventCard({ event, categories }) {
+// Shown when an event list on the homepage is empty.
+function HomeEmpty({ Icon, title, text, href, cta }) {
+  return (
+    <div className="home-empty">
+      <span className="home-empty-icon" aria-hidden="true">
+        <Icon size={26} />
+      </span>
+      <h3>{title}</h3>
+      <p>{text}</p>
+      <Link className="home-button ghost" href={href}>
+        {cta} <ArrowRight size={15} />
+      </Link>
+    </div>
+  );
+}
+
+function EventCard({ event, categories, rank }) {
   const card = homeEventCard(event, categories);
   const banner = bannerFor(card.category);
   return (
     <Link className="home-event" href={card.href}>
       <div className="home-event-cover" style={bannerStyle(banner)}>
         <banner.Icon size={30} />
+        {rank && <span className="home-event-rank">#{rank}</span>}
       </div>
       <div className="home-event-body">
         <span className="home-event-date">

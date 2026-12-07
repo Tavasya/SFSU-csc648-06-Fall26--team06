@@ -30,7 +30,7 @@ export const metadata = {
 const AT_A_GLANCE = [
   [BadgeCheck, "No ads, no selling", "We collect only what the app needs to work."],
   [Lock, "Your plans are yours", "Your saves and schedule stay private. You choose whether to share your interests with fellow attendees."],
-  [EyeOff, "You control profile sharing", "Organizers see attendee avatars; you choose whether to share personal details."],
+  [EyeOff, "You control profile sharing", "Organizers see attendee avatars, and you choose whether to share personal details."],
   [ShieldCheck, "Enforced by the database", "Privacy rules live in the database, not just the app."],
 ];
 
@@ -118,7 +118,7 @@ export default function Page() {
         <p className="ga-doc-note">
           Cover images are stored privately and shown through links that expire after an hour.
         </p>
-        <p className="ga-doc-note">Profile sharing is off by default. Your avatar is visible on your organizer profile and to organizers of events you attend; your name and academic details are shared there only when you enable profile sharing. Attendee connections are off by default. If you enable them in your profile and RSVP attending, other opted-in attendees can see your name, academic details, interests and avatar colors. Opted-in attendees can start private conversations; existing conversations remain available. Your email is not shared. You can turn connections off at any time.</p>
+        <p className="ga-doc-note">Profile sharing is off by default. Your avatar is visible on your organizer profile and to organizers of events you attend. Your name and academic details are shared there only when you enable profile sharing. Attendee connections are off by default. If you enable them in your profile and RSVP attending, other opted-in attendees can see your name, academic details, interests and avatar colors. Opted-in attendees can start private conversations, and existing conversations remain available. Your email is not shared. You can turn connections off at any time.</p>
       </section>
 
       <section>

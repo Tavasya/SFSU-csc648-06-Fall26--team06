@@ -29,10 +29,12 @@ import { useStudentData } from "@/components/student/useStudentData";
 import { scheduleKindLabel } from "@/lib/schedule/kinds";
 import {
   classBlocks,
-  calendarEventVisible,
+  CALENDAR_FILTERS,
+  calendarDisplay,
   eventBlocks,
   formatMinutes,
   layoutDay,
+  markScheduleOverlaps,
   mergeStudentEvents,
   scrollHour,
   toPacific,
@@ -54,7 +56,7 @@ function useClasses() {
 
 const KIND = {
   saved: { label: "Saved", Icon: Bookmark },
-  attending: { label: "RSVP'd", Icon: CircleCheck },
+  attending: { label: "Attending", Icon: CircleCheck },
   interested: { label: "Interested", Icon: Star },
 };
 
@@ -69,7 +71,8 @@ export default function CalendarView() {
   const [today] = useState(() => toPacific(Date.now()));
   const [start, setStart] = useState(() => weekStart(today.day));
   const [selectedDay, setSelectedDay] = useState(today.day);
-  const [filters, setFilters] = useState({ saved: true, rsvp: true, cancelled: true });
+  const ALL_ON = { attending: true, interested: true, saved: true };
+  const [filters, setFilters] = useState(ALL_ON);
 
   const loading = saved.loading || rsvps.loading;
   const error = saved.error || rsvps.error;
@@ -87,11 +90,11 @@ export default function CalendarView() {
   );
 
   // A saved RSVP belongs to both categories but is rendered only once.
-  const visibleEvents = useMemo(() => allEvents.filter((block) => calendarEventVisible(block, filters)), [allEvents, filters]);
+  const visibleEvents = useMemo(() => allEvents.map((block) => calendarDisplay(block, filters)).filter(Boolean), [allEvents, filters]);
   const days = useMemo(() => weekDays(start), [start]);
   const weekBlocks = useMemo(() => {
     const inWeek = visibleEvents.filter((b) => b.day >= start && b.day <= days[6].key);
-    return [...inWeek, ...classBlocks(classes, days)];
+    return markScheduleOverlaps([...inWeek, ...classBlocks(classes, days)]);
   }, [visibleEvents, classes, days, start]);
 
   // Open the grid near the current time (this week) or the first block.
@@ -154,17 +157,21 @@ export default function CalendarView() {
             </div>
             <ul className="ga-calendar-legend" aria-label="Legend">
               <li><span className="ga-calendar-swatch is-class" />Your schedule (classes, work and more)</li>
+              <li><span className="ga-calendar-swatch is-attending" />Attending</li>
+              <li><span className="ga-calendar-swatch is-interested" />Interested</li>
               <li><span className="ga-calendar-swatch is-saved" />Saved</li>
-              <li><span className="ga-calendar-swatch is-rsvp" />RSVP&apos;d / registered</li>
+              <li><span className="ga-calendar-swatch is-conflict" />Overlaps your schedule</li>
             </ul>
           </div>
 
           <fieldset className="ga-calendar-filters">
             <legend>Show on calendar</legend>
-            {[["saved", "Saved events"], ["rsvp", "RSVP’d events"], ["cancelled", "Cancelled events"]].map(([key, label]) => (
-              <label key={key}><input type="checkbox" checked={filters[key]} onChange={(event) => setFilters({ ...filters, [key]: event.target.checked })} /> {label}</label>
+            {CALENDAR_FILTERS.map(({ id, label }) => (
+              <label key={id}>
+                <input type="checkbox" checked={filters[id]} onChange={(event) => setFilters({ ...filters, [id]: event.target.checked })} /> {label}
+              </label>
             ))}
-            <button type="button" className="ga-button secondary" onClick={() => setFilters({ saved: true, rsvp: true, cancelled: true })}>Clear filters</button>
+            <button type="button" className="ga-button secondary" disabled={Object.values(filters).every(Boolean)} onClick={() => setFilters(ALL_ON)}>Show all</button>
           </fieldset>
 
           {/* Phones show one day at a time. This strip picks the day. */}
@@ -287,13 +294,20 @@ function CalendarBlock({ block }) {
   };
   const className =
     "ga-calendar-block is-" + (variant === "attending" ? "rsvp" : variant) +
-    (block.cancelled ? " is-cancelled" : "");
-  const title = [block.title, block.timeLabel, block.place].filter(Boolean).join(" · ");
+    (block.cancelled ? " is-cancelled" : "") +
+    (block.conflict ? " has-conflict" : "");
+  const title = [block.title, block.timeLabel, block.place, block.conflict && "Overlaps your schedule"].filter(Boolean).join(" · ");
   const content = (
     <>
       <span className="ga-calendar-tag">
         <kind.Icon size={12} />
         {block.cancelled ? "Cancelled" : kind.label}
+        {/* Saved events drawn as Attending or Interested keep a bookmark. */}
+        {block.saved && block.kind === "rsvp" && (
+          <span className="ga-calendar-saved-mark" title="Also saved">
+            <Bookmark size={11} aria-label="Saved" />
+          </span>
+        )}
       </span>
       <strong>{block.title}</strong>
       <small>

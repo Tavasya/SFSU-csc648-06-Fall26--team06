@@ -8,6 +8,8 @@ import { pageContext } from "@/lib/events/page-data";
 import { engagementTotals, withEngagement } from "@/lib/events/engagement";
 import Access from "@/components/gatoraid/Access";
 import EventTable from "@/components/gatoraid/EventTable";
+import Demographics, { SAMPLE_DEMOGRAPHICS } from "@/components/gatoraid/Demographics";
+import { buildPlans, planCounts } from "@/lib/student/plans";
 /**
  * Load the current organizer's events and engagement summary, or prompt for sign-in.
  * @function Page
@@ -15,11 +17,19 @@ import EventTable from "@/components/gatoraid/EventTable";
  * @static
  * @returns {Promise<React.ReactElement>} Rendered component tree.
  */
-export default async function Page() {
+const TABS = ["Published", "Drafts", "Past", "Cancelled"];
+
+export default async function Page({ searchParams }) {
+  const { tab, preview } = await searchParams;
+  // Local preview of the demographics card with sample data; never in production.
+  const previewDemographics = preview === "demographics" && process.env.NODE_ENV !== "production";
+  // ?tab=Drafts (from the Drafts card) opens that tab of the events table.
+  const initialTab = TABS.includes(tab) ? tab : "Published";
   const { db, user, host } = await pageContext();
   let events = [],
     error = null;
   let demographics = [];
+  let demographicsError = null;
   if (host) {
     const result = await db
       .from("events")
@@ -31,17 +41,21 @@ export default async function Page() {
     error = result.error;
     const breakdown = await db.rpc("host_demographics");
     demographics = breakdown.data || [];
+    demographicsError = breakdown.error;
   }
-  // The organizer's own plans as a student (their saves and RSVPs), linking to Your plans.
+  // The organizer's own plans as a student, counted with the same rules as the
+  // Your plans tabs (lib/student/plans.js): upcoming Going and Interested, all
+  // saves, and never the events they host.
   let plans = null;
   if (user) {
     const [savedResult, rsvpResult] = await Promise.all([
-      db.from("saved_events").select("event_id").eq("user_id", user.id),
-      db.from("event_rsvps").select("status").eq("user_id", user.id),
+      db.from("saved_events").select("events(*)").eq("user_id", user.id),
+      db.from("event_rsvps").select("status, events(*)").eq("user_id", user.id),
     ]);
     if (!savedResult.error && !rsvpResult.error) {
-      const count = (status) => rsvpResult.data.filter((r) => r.status === status).length;
-      plans = { going: count("attending"), interested: count("interested"), saved: savedResult.data.length };
+      const savedEvents = savedResult.data.map((row) => row.events).filter(Boolean);
+      const counts = planCounts(buildPlans(savedEvents, rsvpResult.data, [], user.id));
+      plans = { going: counts.attending, interested: counts.interested, saved: counts.saved };
     }
   }
   const upcoming = events.filter(
@@ -73,8 +87,9 @@ export default async function Page() {
             "Upcoming events",
             upcoming,
             "Published and coming up",
+            "/host/events?tab=Published#your-events",
           ],
-          [FileText, "Drafts", drafts, "Your ideas in progress"],
+          [FileText, "Drafts", drafts, "Your ideas in progress", "/host/events?tab=Drafts#your-events"],
           [
             Users,
             "RSVPs",
@@ -82,6 +97,7 @@ export default async function Page() {
             totals
               ? `Attending · ${totals.interested} interested`
               : "Could not load RSVPs right now",
+            "/host/attendees",
           ],
           [
             Bookmark,
@@ -91,16 +107,28 @@ export default async function Page() {
               ? "Students who saved your events"
               : "Could not load saves right now",
           ],
-        ].map(([Icon, label, value, sub]) => (
-          <div className="ga-card" key={label}>
-            <div>
-              {label}
-              <Icon size={18} />
+        ].map(([Icon, label, value, sub, href]) => {
+          const content = (
+            <>
+              <div>
+                {label}
+                <Icon size={18} />
+              </div>
+              <strong>{value}</strong>
+              <small>{sub}</small>
+            </>
+          );
+          // Linked cards: Upcoming and Drafts open that tab below; RSVPs opens who's attending.
+          return href ? (
+            <Link className="ga-card ga-stat-link" href={href} key={label}>
+              {content}
+            </Link>
+          ) : (
+            <div className="ga-card" key={label}>
+              {content}
             </div>
-            <strong>{value}</strong>
-            <small>{sub}</small>
-          </div>
-        ))}
+          );
+        })}
       </div>
       {!host ? (
         <Access user={user} />
@@ -109,7 +137,7 @@ export default async function Page() {
           Could not load your events. Refresh to try again.
         </p>
       ) : (
-        <EventTable initialEvents={events} />
+        <EventTable key={initialTab} initialEvents={events} initialTab={initialTab} />
       )}
       {plans && (
         <Link className="ga-card ga-plans-link" href="/saved">
@@ -133,15 +161,13 @@ export default async function Page() {
           </span>
         </Link>
       )}
-      {host && <section className="ga-card" style={{ marginTop: 24 }}>
-        <h2>Attendee demographics</h2>
-        <p className="ga-muted">Based on unique students attending any of your events and their optional profile details. At least five attendees and five responses in each group are required; percentages cover shown responses only.</p>
-        {demographics.length ? ["Academic year", "Major"].map((dimension) => {
-          const rows = demographics.filter((row) => row.dimension === dimension);
-          const total = rows.reduce((sum, row) => sum + Number(row.count), 0);
-          return rows.length ? <div key={dimension}><h3>{dimension}</h3><ul>{rows.map((row) => <li key={row.label}>{row.label}: {Math.round(Number(row.count) / total * 100)}% of shown responses</li>)}</ul></div> : null;
-        }) : <p>No demographic groups are available yet.</p>}
-      </section>}
+      {host && (
+        <Demographics
+          rows={previewDemographics ? SAMPLE_DEMOGRAPHICS : demographics}
+          sample={previewDemographics}
+          error={previewDemographics ? null : demographicsError}
+        />
+      )}
     </>
   );
 }

@@ -989,7 +989,7 @@ export default function ScheduleUploader() {
                                 "Helps identify campus events that fit your availability.",
                                 "AI may make mistakes, so you can review and correct everything.",
                                 "Only the classes and commitments you confirm are saved.",
-                                "Add work, practice or anything else by hand; the scanner reads classes.",
+                                "Add work, practice or anything else by hand. The scanner reads classes.",
                             ].map((item) => (
                                 <div key={item} className="flex items-start gap-2">
                                     <Check

@@ -31,9 +31,18 @@ test("events with missing, invalid or reversed times are unknown", () => {
   );
 });
 
-test("an event that runs past midnight campus time is unknown", () => {
+test("an event that runs past midnight is checked on both campus days", () => {
+  // Wednesday 11 PM to Thursday 1 AM campus time.
   const overnight = { start_date_time: "2026-11-05T07:00:00Z", end_date_time: "2026-11-05T09:00:00Z" };
-  assert.equal(getScheduleAvailability(overnight, [CSC648]).status, "unknown");
+  const lateWed = { class_name: "Late lab", meeting_days: ["Wed"], start_time: "22:30", end_time: "23:30" };
+  const earlyThu = { class_name: "Night shift", meeting_days: ["Thu"], start_time: "00:30", end_time: "02:00" };
+  const thuMorning = { class_name: "MATH", meeting_days: ["Thu"], start_time: "09:00", end_time: "10:00" };
+  assert.deepEqual(getScheduleAvailability(overnight, [lateWed]).conflicts, [lateWed]);
+  assert.deepEqual(getScheduleAvailability(overnight, [earlyThu]).conflicts, [earlyThu]);
+  assert.equal(getScheduleAvailability(overnight, [thuMorning, CSC648]).status, "available");
+  // Events longer than a week are not compared.
+  const festival = { start_date_time: "2026-11-01T18:00:00Z", end_date_time: "2026-11-20T18:00:00Z" };
+  assert.equal(getScheduleAvailability(festival, [CSC648]).status, "unknown");
 });
 
 test("an event overlapping a class on the same weekday is a conflict", () => {
