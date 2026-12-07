@@ -4,5 +4,8 @@
 # JSDoc HTML reference generated for the M4 submission (npm run docs:build)
 milestones/m4/m4-documentation/** linguist-generated
 
+# JSDoc output from npm run docs:build (gitignored, listed in case it's ever committed)
+docs/generated/** linguist-generated
+
 # Compiled Unity WebGL build served from public/unity
 public/unity/Build/** linguist-generated
