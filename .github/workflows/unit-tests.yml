@@ -1,6 +1,9 @@
-# Runs the unit tests with coverage on every pull request into develop or main,
-# on every push/merge to develop or main, and on demand from the Actions tab. The job fails if any
-# test fails, or if function coverage drops below 90% or line coverage below 50%.
+# Runs ESLint and the unit tests with coverage on every pull request into develop
+# or main, on every push/merge to develop or main, and on demand from the Actions
+# tab. They are separate jobs, so a pull request shows a Lint check and a Unit
+# tests check. Lint fails on any ESLint error (warnings are reported but allowed).
+# Tests fail if any test fails, or if function coverage drops below 90% or line
+# coverage below 50%.
 name: Unit tests
 
 on:
@@ -18,6 +21,26 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run ESLint
+        run: npm run lint
+
   test:
     name: node --test with coverage
     runs-on: ubuntu-latest
