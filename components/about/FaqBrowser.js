@@ -14,6 +14,7 @@ import {
   CalendarRange,
   ChevronDown,
   Map as MapIcon,
+  MessagesSquare,
   Megaphone,
   Bookmark,
   Rocket,
@@ -22,7 +23,7 @@ import {
 } from "lucide-react";
 
 // Topic icons, by the `icon` name in each section.
-const ICONS = { start: Rocket, saves: Bookmark, calendar: CalendarRange, map: MapIcon, hosting: Megaphone };
+const ICONS = { start: Rocket, saves: Bookmark, calendar: CalendarRange, map: MapIcon, connect: MessagesSquare, hosting: Megaphone };
 
 export default function FaqBrowser({ sections }) {
   const [query, setQuery] = useState("");
