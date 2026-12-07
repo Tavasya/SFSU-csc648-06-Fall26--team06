@@ -7,9 +7,10 @@ function avatar(profile, id, fallback) {
     id, username: profile?.display_name || fallback, profilePictureUrl: "",
     customization: {
       gender: profile?.avatar_presentation === "Feminine" ? "F" : "M",
-      skinColor: ({ "#f6d7c3": "Fair", "#ebc1a0": "Light", "#d99b72": "Medium", "#a9714b": "Tan", "#7c4f33": "Deep" })[profile?.avatar_skin_color] || "Medium",
-      hairColor: ({ "#e8d3a2": "Blonde", "#6b4226": "Brown", "#563527": "Brown" })[profile?.avatar_hair_color] || "Black",
-      outfitColor: ({ "#3070ea": "Blue", "#1f9d63": "Green", "#dc4438": "Red", "#1b1925": "Black" })[profile?.avatar_shirt_color] || "Purple",
+      skinColor: profile?.avatar_skin_color || "Medium",
+      hairColor: profile?.avatar_hair_color || "Black",
+      outfitColor: profile?.avatar_shirt_color || "Purple",
+      pantColor: profile?.avatar_pants_color || "Black",
     },
   };
 }
