@@ -42,7 +42,7 @@ test("calendar filters separate Attending, Interested and Saved", () => {
     const shown = calendarDisplay(block, filters);
     return shown ? (shown.kind === "rsvp" ? shown.rsvpStatus : shown.kind) : null;
   });
-  const all = { attending: true, interested: true, saved: true };
+  const all = { attending: true, interested: true, saved: true, cancelled: false };
   assert.deepEqual(show(all), ["attending", "interested", "saved"]);
   // Saved alone shows every saved event, including ones you also RSVP'd to.
   assert.deepEqual(show({ attending: false, interested: false, saved: true }), ["saved", "saved", "saved"]);
@@ -51,10 +51,16 @@ test("calendar filters separate Attending, Interested and Saved", () => {
   assert.deepEqual(show({ attending: false, interested: false, saved: false }), [null, null, null]);
   // The saved flag survives, so RSVP blocks can show a saved marker.
   assert.equal(calendarDisplay(going, all).saved, true);
-  // Cancelled events follow the same filters.
-  assert.equal(calendarDisplay({ ...bookmark, cancelled: true }, all).cancelled, true);
+  // Cancelled events are hidden by default and show only with the Cancelled filter,
+  // keeping their kind for the label.
+  const cancelledGoing = { ...going, eventId: "e4", cancelled: true };
+  assert.equal(calendarDisplay(cancelledGoing, all), null);
+  const shownCancelled = calendarDisplay(cancelledGoing, { attending: false, interested: false, saved: false, cancelled: true });
+  assert.equal(shownCancelled.cancelled, true);
+  assert.equal(shownCancelled.rsvpStatus, "attending");
+  assert.equal(calendarDisplay({ ...bookmark, cancelled: true }, { cancelled: true }).kind, "saved");
   // Multi-day events count once.
-  assert.deepEqual(calendarFilterCounts([going, { ...going }, maybe, bookmark]), { attending: 1, interested: 1, saved: 3 });
+  assert.deepEqual(calendarFilterCounts([going, { ...going }, maybe, bookmark, cancelledGoing]), { attending: 2, interested: 1, saved: 4, cancelled: 1 });
 });
 
 test("toPacific converts to campus time on both sides of the DST change", () => {
@@ -238,7 +244,8 @@ test("markScheduleOverlaps flags events that overlap a commitment on the same da
     { id: "overlap", kind: "rsvp", day, start: 18 * 60, end: 20 * 60 },
     { id: "touching", kind: "saved", day, start: 18 * 60 + 15, end: 19 * 60 },
     { id: "other-day", kind: "rsvp", day: "2026-12-03", start: 17 * 60, end: 18 * 60 },
+    { id: "cancelled", kind: "rsvp", day, start: 18 * 60, end: 20 * 60, cancelled: true },
   ]);
   const flags = Object.fromEntries(marked.map((block) => [block.id, Boolean(block.conflict)]));
-  assert.deepEqual(flags, { class: false, overlap: true, touching: false, "other-day": false });
+  assert.deepEqual(flags, { class: false, overlap: true, touching: false, "other-day": false, cancelled: false });
 });

@@ -2,7 +2,7 @@
 // Run with: npm test
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { matchPercent, sortEvents, sortNote } from "../lib/events/sort.js";
+import { matchPercent, SORT_OPTIONS, sortEvents, sortNote } from "../lib/events/sort.js";
 
 const events = [
   { id: "b", title: "bake sale", start_date_time: "2026-11-10T18:00:00Z", admission_type: "paid", category_ids: ["food"], created_at: "2026-11-01T00:00:00Z" },
@@ -24,9 +24,8 @@ test("sorts titles A to Z and back, ignoring case", () => {
   assert.equal(ids(sortAt(events, "za")), "cba");
 });
 
-test("cost sorts put free or paid first, then the soonest", () => {
-  assert.equal(ids(sortAt(events, "free")), "cab");
-  assert.equal(ids(sortAt(events, "paid")), "bca");
+test("cost is a filter now, not a sort", () => {
+  assert.equal(SORT_OPTIONS.some((option) => option.id === "free" || option.id === "paid"), false);
 });
 
 test("recently added puts the newest event first", () => {
@@ -49,12 +48,6 @@ test("does not change the list it was given", () => {
   const copy = [...events];
   sortAt(events, "az");
   assert.deepEqual(events, copy);
-});
-
-test("sortNote explains a cost sort when every event costs the same", () => {
-  const free = events.filter((event) => event.admission_type === "free");
-  assert.match(sortNote(free, "paid"), /^All of these events are free/);
-  assert.equal(sortNote(events, "paid"), null);
 });
 
 test("sortNote explains schedule and interest sorts that can't reorder", () => {

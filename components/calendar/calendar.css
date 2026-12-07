@@ -351,3 +351,22 @@
   outline-offset: -1px;
   z-index: 2;
 }
+
+/* Cancelled events: hidden unless the Cancelled filter is on, then gray,
+   faded and striped, whatever kind of event they were. */
+.ga-calendar-swatch.is-cancelled {
+  background: repeating-linear-gradient(135deg, var(--line) 0 3px, var(--surface) 3px 6px);
+  border: 1px solid var(--line-strong);
+}
+.ga-calendar-block.is-cancelled,
+.ga-calendar-block.is-cancelled:hover {
+  background: repeating-linear-gradient(135deg, var(--line) 0 6px, var(--surface) 6px 12px);
+  border: 1px solid var(--line-strong);
+  color: var(--muted);
+  opacity: 0.8;
+  filter: none;
+}
+.ga-calendar-block.is-cancelled .ga-calendar-tag {
+  color: var(--danger);
+}
+

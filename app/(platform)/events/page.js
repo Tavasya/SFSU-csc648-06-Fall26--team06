@@ -6,6 +6,7 @@ import Link from "next/link";
 import { CalendarDays, MapPin } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import EventSearch from "@/components/gatoraid/EventSearch";
+import { loadHostNames } from "@/lib/map/page-data";
 import {
   bannerFor,
   bannerStyle,
@@ -42,6 +43,8 @@ export default async function Page() {
       db.rpc("popular_events"),
     ]);
   const scores = new Map((popularity.data || []).map((row) => [row.event_id, Number(row.score)]));
+  // Organizer names, so search can find events by who hosts them (R2.2).
+  const hostNames = await loadHostNames(db, events ?? []);
 
   return (
     <>
@@ -61,7 +64,7 @@ export default async function Page() {
       ) : events?.length > 0 ? (
         // EventSearch handles filtering and renders the event cards.
         <EventSearch
-          events={events.map((event) => ({ ...event, hosted_by_you: Boolean(user) && event.host_id === user.id, popularity_score: popularity.error ? null : (scores.get(event.id) ?? 0) }))}
+          events={events.map((event) => ({ ...event, host_name: hostNames.get(event.host_id) ?? null, hosted_by_you: Boolean(user) && event.host_id === user.id, popularity_score: popularity.error ? null : (scores.get(event.id) ?? 0) }))}
           categories={categories ?? []}
           signedIn={Boolean(user)}
         />

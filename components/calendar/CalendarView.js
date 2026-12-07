@@ -71,8 +71,10 @@ export default function CalendarView() {
   const [today] = useState(() => toPacific(Date.now()));
   const [start, setStart] = useState(() => weekStart(today.day));
   const [selectedDay, setSelectedDay] = useState(today.day);
-  const ALL_ON = { attending: true, interested: true, saved: true };
-  const [filters, setFilters] = useState(ALL_ON);
+  // Cancelled events are hidden until the student turns them on.
+  const DEFAULT_FILTERS = { attending: true, interested: true, saved: true, cancelled: false };
+  const [filters, setFilters] = useState(DEFAULT_FILTERS);
+  const isDefault = Object.entries(DEFAULT_FILTERS).every(([id, on]) => filters[id] === on);
 
   const loading = saved.loading || rsvps.loading;
   const error = saved.error || rsvps.error;
@@ -160,6 +162,7 @@ export default function CalendarView() {
               <li><span className="ga-calendar-swatch is-attending" />Attending</li>
               <li><span className="ga-calendar-swatch is-interested" />Interested</li>
               <li><span className="ga-calendar-swatch is-saved" />Saved</li>
+              <li><span className="ga-calendar-swatch is-cancelled" />Cancelled</li>
               <li><span className="ga-calendar-swatch is-conflict" />Overlaps your schedule</li>
             </ul>
           </div>
@@ -171,7 +174,7 @@ export default function CalendarView() {
                 <input type="checkbox" checked={filters[id]} onChange={(event) => setFilters({ ...filters, [id]: event.target.checked })} /> {label}
               </label>
             ))}
-            <button type="button" className="ga-button secondary" disabled={Object.values(filters).every(Boolean)} onClick={() => setFilters(ALL_ON)}>Show all</button>
+            <button type="button" className="ga-button secondary" disabled={isDefault} onClick={() => setFilters(DEFAULT_FILTERS)}>Reset</button>
           </fieldset>
 
           {/* Phones show one day at a time. This strip picks the day. */}
@@ -296,7 +299,7 @@ function CalendarBlock({ block }) {
     "ga-calendar-block is-" + (variant === "attending" ? "rsvp" : variant) +
     (block.cancelled ? " is-cancelled" : "") +
     (block.conflict ? " has-conflict" : "");
-  const title = [block.title, block.timeLabel, block.place, block.conflict && "Overlaps your schedule"].filter(Boolean).join(" · ");
+  const title = [block.cancelled && "Cancelled", block.title, block.timeLabel, block.place, block.conflict && "Overlaps your schedule"].filter(Boolean).join(" · ");
   const content = (
     <>
       <span className="ga-calendar-tag">

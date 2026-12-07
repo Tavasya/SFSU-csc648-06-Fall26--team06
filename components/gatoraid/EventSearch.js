@@ -60,6 +60,7 @@ export default function EventSearch({
   const [date, setDate] = useState("");
   const [location, setLocation] = useState("");
   const [access, setAccess] = useState(""); // "", "wheelchair", "asl" or "both"
+  const [cost, setCost] = useState(""); // "", "free" or "paid"
   const [scheduleFilter, setScheduleFilter] = useState("all");
   // Events the signed-in user hosts are hidden unless they turn this on.
   const [showMine, setShowMine] = useState(false);
@@ -74,7 +75,7 @@ export default function EventSearch({
       filterEvents(
         events,
         categories,
-        { query, category, date, location, access, scheduleFilter, showMine },
+        { query, category, date, location, access, cost, scheduleFilter, showMine },
         { schedule, scheduleStatus }
       ),
     [
@@ -85,6 +86,7 @@ export default function EventSearch({
       date,
       location,
       access,
+      cost,
       schedule,
       scheduleStatus,
       scheduleFilter,
@@ -120,6 +122,7 @@ export default function EventSearch({
     setDate("");
     setLocation("");
     setAccess("");
+    setCost("");
     setScheduleFilter("all");
   }
 
@@ -129,6 +132,7 @@ export default function EventSearch({
     date,
     location,
     access,
+    cost,
     scheduleFilter,
   });
 
@@ -150,7 +154,7 @@ export default function EventSearch({
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search events, topics, or keywords..."
+            placeholder="Search events, topics, organizers, or keywords..."
             aria-label="Search events by keyword"
             style={{ paddingLeft: "48px" }}
             className="w-full rounded-lg border border-gray-300 bg-white py-3 pr-3 text-sm text-gray-900"
@@ -226,6 +230,26 @@ export default function EventSearch({
             <option value="wheelchair">Wheelchair accessible</option>
             <option value="asl">ASL interpretation</option>
             <option value="both">Wheelchair and ASL</option>
+          </select>
+
+          <ChevronDown
+            size={16}
+            aria-hidden="true"
+            className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-gray-600"
+          />
+        </div>
+
+        {/* Cost filter: only free or only paid events */}
+        <div className="relative min-w-0">
+          <select
+            value={cost}
+            onChange={(event) => setCost(event.target.value)}
+            aria-label="Filter by cost"
+            className="w-full appearance-none rounded-lg border border-gray-300 bg-white py-3 pl-3 pr-10 text-sm text-gray-900"
+          >
+            <option value="">Free or paid</option>
+            <option value="free">Free only</option>
+            <option value="paid">Paid only</option>
           </select>
 
           <ChevronDown
