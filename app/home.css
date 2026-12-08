@@ -849,18 +849,42 @@ body:has(> .home) {
   color: var(--gold-ink);
 }
 .home-empty {
-  border: 1px dashed var(--line-strong);
-  border-radius: 18px;
-  padding: 48px 24px;
-  text-align: center;
-  color: var(--muted);
+  position: relative;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 14px;
+  gap: 10px;
+  padding: 44px 24px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background:
+    radial-gradient(circle at 50% 0%, var(--accent-soft), transparent 70%),
+    var(--surface);
+  text-align: center;
+  color: var(--muted);
 }
-.home-empty svg {
-  color: var(--line-strong);
+.home-empty-icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 4px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  box-shadow: 0 0 0 8px color-mix(in srgb, var(--accent-soft) 45%, transparent);
+}
+.home-empty h3 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 19px;
+}
+.home-empty p {
+  max-width: 420px;
+  margin: 0 0 8px;
+  font-size: 15px;
+  line-height: 1.5;
 }
 
 /* Mission */
@@ -993,4 +1017,38 @@ body:has(> .home) {
 .home-reveal-visible, .home-reveal:focus-within { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) {
   .home-reveal { opacity: 1; transform: none; }
+}
+
+/* Popular on campus + Happening this week share one section, divided by a rule. */
+.home-discover-group + .home-discover-group {
+  margin-top: 48px;
+  padding-top: 44px;
+  border-top: 1px solid var(--line);
+}
+.home-discover .home-events-head {
+  margin-bottom: 24px;
+}
+.home-discover .home-events-head h2 {
+  font-size: clamp(24px, 2.6vw, 30px);
+  margin: 4px 0 0;
+}
+.home-events-sub {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+.home-event-cover {
+  position: relative;
+}
+.home-event-rank {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(20, 16, 30, 0.55);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  backdrop-filter: blur(4px);
 }

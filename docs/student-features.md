@@ -13,7 +13,9 @@ The migration adds `student_preferences`, `saved_events` and `event_rsvps`. Comp
 - `/interests`: choose, clear and update categories from the shared category catalog.
 - `/events/for-you`: active, current/upcoming published events matching at least one saved interest, with matching-category explanations. Date, location, category and keyword filters operate only within this matched set.
 - `/events/[eventId]`: independently save/unsave and choose Attending, Interested or Not Attending. Reloading retrieves the persisted values.
-- `/saved`: bookmarks, including cancelled or completed published events; open an event to remove it.
+- `/saved` (Your plans): tabs for Going, Interested and Not going (upcoming events only), Saved, Attended (past events) and RSVP history (past or cancelled RSVPs). Events the student hosts are left out, and only RSVP history shows status tags. Upcoming events come first, soonest first, then past events. Tab logic lives in `lib/student/plans.js`.
+- Explore, For you and Your plans have a grid/list toggle next to Sort by.
+- For you shows a match percentage, the matching interests and a schedule label: green "Fits your schedule" or red "Doesn't fit your schedule" with the conflicting commitments. Events that run past midnight are checked on each day they cover.
 
 Anonymous visitors can still explore events. Personalized screens prompt for sign-in. Loading, retryable errors, no-interest and no-match states are provided.
 
@@ -45,4 +47,8 @@ All endpoints authenticate with the session cookie; the server derives the user 
 
 Run `npm test`, `npm run lint`, and `npm run build`. Unit tests cover interest validation and recommendation/RSVP eligibility. API tests exercise the actual handlers against an in-memory Supabase boundary, checking authentication, origin validation, per-user queries, duplicate writes and independent saved/RSVP state. Live persistence and RLS verification require the migration and authenticated test accounts.
 
-Schedule scanning and calendar UI belong to the other assigned sections. The scanner currently does not persist a confirmed schedule, so recommendations do not claim to check class availability.
+Schedule-aware recommendations use the schedule saved from the scanner (`/schedule`); see [calendar.md](calendar.md) and `lib/schedule/conflicts.js`.
+
+## Messaging
+
+`/messages` lists the student's conversations with other opted-in attendees and with event organizers, and updates in real time through Supabase Realtime. Each sent message shows **Delivered**, or **Read** once the other person opens the conversation, and the inbox shows an unread count per conversation (`lib/messages/receipts.js`). The conversation routes (`/api/conversations/**`) need `SUPABASE_SECRET_KEY` on the server; without it, Messages shows "request could not be completed".

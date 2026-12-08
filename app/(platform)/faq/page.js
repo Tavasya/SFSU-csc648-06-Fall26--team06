@@ -54,7 +54,7 @@ const SECTIONS = [
       ],
       [
         "Who can see my saved events and RSVPs?",
-        "Your saves are private. Event organizers can see attendees and their avatars; profile details are shared only if you enable profile sharing. If you opt in to attendee connections and RSVP attending, other opted-in attendees can see your shared profile for that event. Opted-in attendees can start private conversations; existing conversations remain available.",
+        "Your saves are private. Event organizers can see attendees and their avatars. Profile details are shared only if you enable profile sharing. If you opt in to attendee connections and RSVP attending, other opted-in attendees can see your shared profile for that event. Opted-in attendees can start private conversations, and existing conversations remain available.",
       ],
       [
         "How do recommendations work?",
@@ -138,7 +138,7 @@ const SECTIONS = [
       ],
       [
         "Can I see the demographics of my attendees?",
-        "Yes. Your events shows an Attendee demographics breakdown by academic year and major across everyone attending your events. It's anonymous: it only uses optional profile details, and a group is shown only when it has at least five attendees and five responses.",
+        "Yes. Your events shows an Attendee demographics breakdown by academic year and major for students attending your events. It shows counts, never names, and only includes students who made their profile public. Students with private profiles still count as attending, and the card notes how many were left out.",
       ],
     ],
   },

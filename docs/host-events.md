@@ -1,6 +1,6 @@
 # Host event management
 
-Routes: `/host/events`, `/host/events/new`, `/host/events/[eventId]/edit`, `/host/events/[eventId]/preview`. `/events` and `/events/[eventId]` are minimal integration pages for published events.
+Routes: `/host/events`, `/host/events/new`, `/host/events/[eventId]/edit`, `/host/events/[eventId]/preview`, `/host/events/[eventId]/attendees`, `/host/attendees`. `/events` and `/events/[eventId]` are minimal integration pages for published events.
 
 Copy `.env.example` to `.env.local` and supply the Supabase URL and publishable key. Run `npm ci`, then `npm run dev`.
 
@@ -23,7 +23,7 @@ The unused legacy `public.Users` table was removed; accounts remain in `auth.use
 
 ## Saves and RSVP counts
 
-Hosts see how many people saved or RSVP'd to their own events: on the My Events dashboard (RSVPs and Saves cards, and per event in the table) and in `GET /api/host/events`. Saves and RSVPs stay private to each student (owner-only RLS); the `event_engagement(event_ids)` database function (`20261020130000_host_event_engagement.sql`) returns counts only, never who, and only for events the signed-in user hosts. `lib/events/engagement.js` loads them for both the page and the API.
+Hosts see how many people saved or RSVP'd to their own events: on the Your events dashboard (RSVPs and Saves cards, and per event in the table) and in `GET /api/host/events`. Saves and RSVPs stay private to each student (owner-only RLS); the `event_engagement(event_ids)` database function (`20261020130000_host_event_engagement.sql`) returns counts only, never who, and only for events the signed-in user hosts. `lib/events/engagement.js` loads them for both the page and the API.
 
 Validation: `npm run lint`, `npm run build`, `node --test tests/event-validation.test.mjs`. Check owner/non-owner permissions, draft visibility, publishing, editing, deletion and uploads using real test accounts.
 
@@ -34,3 +34,23 @@ The additive `official_campus_locations` migration preserves existing location I
 The create/edit form filters locations by name/code and provides a room datalist for the selected location. Changing the location clears the room. Free text remains supported because the public directories are not exhaustive. These entries describe event locations and do not reserve rooms or report availability. Downtown entries are excluded. The Student Center handbook and outdoor venue manual are older sources; verify booking details with the linked official office.
 
 Sources: [campus directory](https://maps.sfsu.edu/), [classroom directory](https://classrooms.sfsu.edu/rooms), [library floor maps](https://library.sfsu.edu/floor-maps), [conference centers](https://ces.sfsu.edu/conference-centers), [AS handbook](https://asi.sfsu.edu/wp-content/uploads/2021/08/Associated-Students-Event-Services-Handbook.pdf), [outdoor venues manual](https://activities.sfsu.edu/sites/default/files/documents/RSO%20Manual%202023_sfsu.pdf).
+
+## Who's attending
+
+The RSVPs card on Your events opens `/host/attendees`: students RSVP'd attending each of your published events, split into Upcoming and Past and grouped by month. Each event's **View attendees** opens `/host/events/[eventId]/attendees`; selecting a student (`?person=`) shows only their avatar and shared details. Both come from the `host_event_attendees` function, which returns rows only to the event's host. Interested RSVPs and saves stay private.
+
+## Attendee demographics
+
+The **Attendee demographics** card on Your events (`components/gatoraid/Demographics.js`) shows academic year and major as bar charts, from `host_demographics()`. Each event's attendees page shows the same card for that event, from `host_event_demographics(p_event)`.
+
+- Only students RSVP'd attending **active** events count: published, not cancelled and not yet ended.
+- Only students with a public profile are broken down, down to a single student. A `Private` row counts attending students with private profiles, shown as a note; they still count as RSVPs everywhere else.
+- Counts only, never names.
+
+Migrations: `20261208000000_host_demographics_min_one.sql`, then `20261209000000_demographics_active_events.sql`. Until they're applied the card says a database update is needed.
+
+To preview the card with sample data locally, open `/host/events?preview=demographics` or `/host/events/[eventId]/attendees?preview=demographics`. The preview is ignored in production.
+
+## Organizer profiles
+
+`/organizers/[hostId]` shows the organizer's avatar, their name and details if their profile is public (`organizer_profile` function), and their upcoming published events as cards, soonest first. Event pages show the organizer's public name instead of "GatorAid organizer" and link here.

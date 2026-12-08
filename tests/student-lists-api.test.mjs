@@ -36,8 +36,8 @@ test("saved events: only mine, newest first, with when I saved them; deleted eve
   campus();
   const body = await (await saved.GET(request())).json();
   assert.deepEqual(body.events, [
-    { id: "b", title: "Newer save", saved_at: "2026-11-05" },
-    { id: "a", title: "Older save", saved_at: "2026-11-01" },
+    { id: "b", title: "Newer save", saved_at: "2026-11-05", host_name: null },
+    { id: "a", title: "Older save", saved_at: "2026-11-01", host_name: null },
   ]);
   assert.deepEqual(body.categories, [{ id: "c1", name: "Technology" }]);
 });

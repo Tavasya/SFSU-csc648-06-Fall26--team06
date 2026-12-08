@@ -155,7 +155,8 @@ function LoginForm() {
                 color: "#6B7280",
               }}
             >
-              {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+              {/* The icon shows the current state: crossed out while the password is hidden. */}
+              {showPassword ? <Eye size={20} /> : <EyeOff size={20} />}
             </button>
           </div>
         </label>

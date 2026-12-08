@@ -11,10 +11,12 @@ import {
   CalendarDays,
   CalendarX2,
   CircleCheck,
-  CircleHelp,
   Info,
+  LayoutGrid,
+  List,
   MapPin,
   Search,
+  Sparkles,
   X,
   ChevronDown,
 } from "lucide-react";
@@ -23,7 +25,7 @@ import {
   bannerStyle,
   orderedCategoryNames,
 } from "@/lib/events/banner";
-import { SORT_OPTIONS, sortEvents, sortNote } from "@/lib/events/sort";
+import { SORT_OPTIONS, matchPercent, sortEvents, sortNote } from "@/lib/events/sort";
 import {
   availabilityFor,
   eventLocations,
@@ -58,10 +60,12 @@ export default function EventSearch({
   const [date, setDate] = useState("");
   const [location, setLocation] = useState("");
   const [access, setAccess] = useState(""); // "", "wheelchair", "asl" or "both"
+  const [cost, setCost] = useState(""); // "", "free" or "paid"
   const [scheduleFilter, setScheduleFilter] = useState("all");
   // Events the signed-in user hosts are hidden unless they turn this on.
   const [showMine, setShowMine] = useState(false);
   const [sort, setSort] = useState(interestIds?.length ? "match" : "soonest");
+  const [view, setView] = useState("grid"); // "grid" (cards) or "list" (rows)
   const myEventCount = events.filter((event) => event.hosted_by_you).length;
 
   const locations = useMemo(() => eventLocations(events), [events]);
@@ -71,7 +75,7 @@ export default function EventSearch({
       filterEvents(
         events,
         categories,
-        { query, category, date, location, access, scheduleFilter, showMine },
+        { query, category, date, location, access, cost, scheduleFilter, showMine },
         { schedule, scheduleStatus }
       ),
     [
@@ -82,6 +86,7 @@ export default function EventSearch({
       date,
       location,
       access,
+      cost,
       schedule,
       scheduleStatus,
       scheduleFilter,
@@ -117,6 +122,7 @@ export default function EventSearch({
     setDate("");
     setLocation("");
     setAccess("");
+    setCost("");
     setScheduleFilter("all");
   }
 
@@ -126,6 +132,7 @@ export default function EventSearch({
     date,
     location,
     access,
+    cost,
     scheduleFilter,
   });
 
@@ -147,7 +154,7 @@ export default function EventSearch({
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search events, topics, or keywords..."
+            placeholder="Search events, topics, organizers, or keywords..."
             aria-label="Search events by keyword"
             style={{ paddingLeft: "48px" }}
             className="w-full rounded-lg border border-gray-300 bg-white py-3 pr-3 text-sm text-gray-900"
@@ -223,6 +230,26 @@ export default function EventSearch({
             <option value="wheelchair">Wheelchair accessible</option>
             <option value="asl">ASL interpretation</option>
             <option value="both">Wheelchair and ASL</option>
+          </select>
+
+          <ChevronDown
+            size={16}
+            aria-hidden="true"
+            className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-gray-600"
+          />
+        </div>
+
+        {/* Cost filter: only free or only paid events */}
+        <div className="relative min-w-0">
+          <select
+            value={cost}
+            onChange={(event) => setCost(event.target.value)}
+            aria-label="Filter by cost"
+            className="w-full appearance-none rounded-lg border border-gray-300 bg-white py-3 pl-3 pr-10 text-sm text-gray-900"
+          >
+            <option value="">Free or paid</option>
+            <option value="free">Free only</option>
+            <option value="paid">Paid only</option>
           </select>
 
           <ChevronDown
@@ -350,7 +377,8 @@ export default function EventSearch({
           {filteredEvents.length === 1 ? "event" : "events"} found
         </p>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="flex items-center gap-2">
           <label htmlFor="event-sort" className="text-sm font-medium text-[#292437]">
             Sort by
           </label>
@@ -374,6 +402,32 @@ export default function EventSearch({
               className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-gray-600"
             />
           </div>
+          </div>
+          <div
+            className="inline-flex rounded-full border border-[#D8CDE9] bg-white p-1"
+            role="group"
+            aria-label="Layout"
+          >
+            {[
+              ["grid", LayoutGrid, "Grid view"],
+              ["list", List, "List view"],
+            ].map(([id, Icon, label]) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setView(id)}
+                aria-pressed={view === id}
+                aria-label={label}
+                title={label}
+                className={`inline-flex items-center rounded-full px-3 py-1.5 transition ${view === id
+                  ? "bg-[#65449B] text-white"
+                  : "text-[#65449B] hover:bg-[#F5F1FA]"
+                  }`}
+              >
+                <Icon size={16} aria-hidden="true" />
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
@@ -386,7 +440,7 @@ export default function EventSearch({
 
       {/* Event results */}
       {filteredEvents.length > 0 ? (
-        <div className="ga-public-grid">
+        <div className={`ga-public-grid${view === "list" ? " list" : ""}`}>
           {sortedEvents.map((event) => {
             const categoryNames = orderedCategoryNames(
               event.category_ids,
@@ -430,7 +484,8 @@ export default function EventSearch({
 
                 <h2>{event.title}</h2>
 
-                {scheduleStatus !== "unused" && (
+                {/* Only shown when the student's schedule says something about this event. */}
+                {["available", "conflict"].includes(availability.status) && (
                   <div className="ga-fit-row">
                     {availability.status === "available" && (
                       <span className="ga-fit fits">
@@ -443,7 +498,7 @@ export default function EventSearch({
                       <>
                         <span className="ga-fit conflict">
                           <CalendarX2 size={13} aria-hidden="true" />
-                          Schedule conflict
+                          Doesn&apos;t fit your schedule
                         </span>
                         <div className="ga-fit-detail">
                           Overlaps with{" "}
@@ -454,20 +509,21 @@ export default function EventSearch({
                       </>
                     )}
 
-                    {availability.status === "unknown" && (
-                      <span className="ga-fit unknown">
-                        <CircleHelp size={13} aria-hidden="true" />
-                        Schedule fit unknown
-                      </span>
-                    )}
                   </div>
                 )}
 
                 {event.recommendation_reasons?.length > 0 && (
-                  <p className="ga-muted student-match" title={`Based on your selected interests: ${event.recommendation_reasons.join(", ")}`}>
-                    {interestIds?.length > 0 && <strong>{Math.round(event.recommendation_reasons.length / interestIds.length * 100)}% of your interests match · </strong>}
-                    Matches your interests: {event.recommendation_reasons.join(", ")}
-                  </p>
+                  <div className="student-match" title={`Based on your selected interests: ${event.recommendation_reasons.join(", ")}`}>
+                    {interestIds?.length > 0 && (
+                      <span className="student-match-score">
+                        <Sparkles size={13} aria-hidden="true" />
+                        {matchPercent(event, interestIds)}% match
+                      </span>
+                    )}
+                    <span className="student-match-reasons">
+                      Matches {event.recommendation_reasons.join(", ")}
+                    </span>
+                  </div>
                 )}
                 {event.status === "cancelled" && (
                   <div className="ga-cancelled-notice">
