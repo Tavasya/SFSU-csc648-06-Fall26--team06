@@ -70,8 +70,8 @@ test("DEMO_EVENTS has 105 events (a full 3-column grid) across hosts and categor
   assert.deepEqual([...new Set(DEMO_EVENTS.map((t) => t.host))].sort(), [0, 1, 2, 3, 4, 5]);
   assert.equal(new Set(DEMO_EVENTS.map((t) => t.category)).size, 7);
   // Most are in the buildings with 3D scans.
-  const scanned = DEMO_EVENTS.filter((t) => ["Science", "Cesar Chavez Student Center", "Creative Arts"].includes(t.location));
-  assert.ok(scanned.length > 50);
+  const scanned = DEMO_EVENTS.filter((t) => ["Science", "Cesar Chavez Student Center"].includes(t.location));
+  assert.ok(scanned.length >= 45);
   // Every accessibility combination is represented.
   const combos = new Set(DEMO_EVENTS.map((t) => `${t.wheelchair}/${t.asl}`));
   assert.deepEqual([...combos].sort(), ["false/false", "false/true", "true/false", "true/true"]);

@@ -12,7 +12,8 @@ The migration adds `student_preferences`, `saved_events` and `event_rsvps`. Comp
 
 - `/interests`: choose, clear and update categories from the shared category catalog.
 - `/events/for-you`: active, current/upcoming published events matching at least one saved interest, with matching-category explanations. Date, location, category and keyword filters operate only within this matched set.
-- `/events/[eventId]`: independently save/unsave and choose Attending, Interested or Not Attending. Reloading retrieves the persisted values.
+- `/events`: search by title, description, building, category or organizer name, and filter by date, category, location, accessibility and cost (Free only or Paid only). Clear filters resets them all.
+- `/events/[eventId]`: independently save/unsave and choose Attending, Interested or Not Attending. Reloading retrieves the persisted values. A status line under the title shows Upcoming, Happening now (with the end time) or Completed (`eventPhase` in `lib/events/details.js`); cancelled events show a cancellation notice instead.
 - `/saved` (Your plans): tabs for Going, Interested and Not going (upcoming events only), Saved, Attended (past events) and RSVP history (past or cancelled RSVPs). Events the student hosts are left out, and only RSVP history shows status tags. Upcoming events come first, soonest first, then past events. Tab logic lives in `lib/student/plans.js`.
 - Explore, For you and Your plans have a grid/list toggle next to Sort by.
 - For you shows a match percentage, the matching interests and a schedule label: green "Fits your schedule" or red "Doesn't fit your schedule" with the conflicting commitments. Events that run past midnight are checked on each day they cover.
