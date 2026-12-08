@@ -78,3 +78,23 @@ test("daylight saving is respected: the same class conflicts in October (PDT)", 
   const october = { start_date_time: "2026-10-28T17:00:00Z", end_date_time: "2026-10-28T18:00:00Z" };
   assert.equal(getScheduleAvailability(october, [CSC648]).status, "conflict");
 });
+
+test("events across a daylight-saving change still check the next day from midnight", () => {
+  const earlyMon = { class_name: "Night shift", meeting_days: ["Mon"], start_time: "00:00", end_time: "00:30" };
+  const lateSun = { class_name: "Late lab", meeting_days: ["Sun"], start_time: "23:00", end_time: "23:30" };
+  // Spring forward: Sunday Mar 8, 2026 has 23 hours (2 AM jumps to 3 AM).
+  // Sunday 12:30 AM PST to Monday 12:45 AM PDT.
+  const spring = { start_date_time: "2026-03-08T08:30:00Z", end_date_time: "2026-03-09T07:45:00Z" };
+  assert.deepEqual(getScheduleAvailability(spring, [earlyMon]).conflicts, [earlyMon]);
+  assert.deepEqual(getScheduleAvailability(spring, [lateSun]).conflicts, [lateSun]);
+  // Fall back: Sunday Nov 1, 2026 has 25 hours (1 AM happens twice).
+  // Sunday 12:30 AM PDT to Monday 12:45 AM PST.
+  const fall = { start_date_time: "2026-11-01T07:30:00Z", end_date_time: "2026-11-02T08:45:00Z" };
+  assert.deepEqual(getScheduleAvailability(fall, [earlyMon]).conflicts, [earlyMon]);
+  assert.deepEqual(getScheduleAvailability(fall, [lateSun]).conflicts, [lateSun]);
+  // A Monday commitment after the event ends is still free.
+  const monMorning = { class_name: "MATH", meeting_days: ["Mon"], start_time: "09:00", end_time: "10:00" };
+  assert.equal(getScheduleAvailability(spring, [monMorning]).status, "available");
+  assert.equal(getScheduleAvailability(fall, [monMorning]).status, "available");
+});
+
