@@ -1,6 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { DEMO_EVENTS, nextOccurrence, parseDemoHosts, planDemoEvents, resolveDemoHosts } from "../lib/demo/events.js";
+import {
+  DEMO_EVENTS, nextOccurrence, parseDemoHosts, planDemoEvents, planPreviewCleanup, resolveDemoHosts, trackPreviewDrafts,
+} from "../lib/demo/events.js";
 
 test("parseDemoHosts reads emails or ids, one per line, commas or spaces", () => {
   const id = "1197ee70-ce00-4cd8-b2cf-3361e3d102a4";
@@ -103,3 +105,22 @@ test("planDemoEvents creates only demo events with no upcoming date", () => {
   assert.deepEqual(rows.find((row) => row.title === "Resume Review Drop-In").category_ids, []);
   for (const row of rows) assert.ok(new Date(row.end_date_time) > new Date(row.start_date_time));
 });
+
+test("preview cleanup only deletes drafts the script recorded, per account", () => {
+  let tracked = trackPreviewDrafts({}, "Me@Example.com", ["d1", "d2"]);
+  tracked = trackPreviewDrafts(tracked, "me@example.com", ["d2", "d3"]);
+  tracked = trackPreviewDrafts(tracked, "friend@example.com", ["f1"]);
+  assert.deepEqual(tracked, { "me@example.com": ["d1", "d2", "d3"], "friend@example.com": ["f1"] });
+
+  // Only my recorded ids: a host's own draft (never recorded) can't be picked.
+  const plan = planPreviewCleanup(tracked, "ME@example.com");
+  assert.deepEqual(plan.ids, ["d1", "d2", "d3"]);
+  // A dry run deletes nothing, so the record is unchanged.
+  assert.deepEqual(plan.remaining, tracked);
+  // After deleting some, only the rest stay recorded; when none are left the account is dropped.
+  assert.deepEqual(planPreviewCleanup(tracked, "me@example.com", ["d1", "d3"]).remaining["me@example.com"], ["d2"]);
+  assert.deepEqual(planPreviewCleanup(tracked, "me@example.com", ["d1", "d2", "d3"]).remaining, { "friend@example.com": ["f1"] });
+  // Nothing recorded means nothing to delete.
+  assert.deepEqual(planPreviewCleanup({}, "nobody@example.com").ids, []);
+});
+

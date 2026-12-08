@@ -16,10 +16,16 @@
 //   --preview-as <email>   create every demo event as a private DRAFT hosted by
 //                          that one account, to check them on the site first.
 //                          Drafts are only visible to their host.
-//   --delete-preview       with --preview-as, delete those preview drafts again
+//   --delete-preview       with --preview-as, delete those preview drafts again.
+//                          Only drafts this script created are deleted: their ids
+//                          are recorded in .demo-preview.json (gitignored) when
+//                          they're created. Add --dry-run to list them first.
 
+import { existsSync, readFileSync, writeFileSync, rmSync } from "node:fs";
 import { createClient } from "@supabase/supabase-js";
-import { DEMO_EVENTS, parseDemoHosts, planDemoEvents, resolveDemoHosts } from "../../lib/demo/events.js";
+import {
+  PREVIEW_FILE, parseDemoHosts, planDemoEvents, planPreviewCleanup, resolveDemoHosts, trackPreviewDrafts,
+} from "../../lib/demo/events.js";
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const secretKey = process.env.SUPABASE_SECRET_KEY;
@@ -85,13 +91,39 @@ const campusTime = new Intl.DateTimeFormat("en-US", {
 });
 const when = (iso) => campusTime.format(new Date(iso));
 
-const demoTitles = DEMO_EVENTS.map((t) => t.title);
+// Preview drafts this script created, by account (see PREVIEW_FILE).
+const readTracked = () => (existsSync(PREVIEW_FILE) ? JSON.parse(readFileSync(PREVIEW_FILE, "utf8")) : {});
+const writeTracked = (tracked) => {
+  if (Object.keys(tracked).length) writeFileSync(PREVIEW_FILE, JSON.stringify(tracked, null, 2) + "\n");
+  else rmSync(PREVIEW_FILE, { force: true });
+};
 
 if (deletePreview) {
-  // Only this account's drafts with demo titles: published events are never touched.
-  const { data, error } = await db.from("events").delete()
-    .eq("host_id", hostIds[0]).eq("publication_status", "draft").in("title", demoTitles).select("id");
+  // Only drafts recorded when this script created them, still drafts and
+  // still hosted by this account. A host's own draft with the same title is
+  // never in the record, and published events are never touched.
+  const { ids } = planPreviewCleanup(readTracked(), previewAs);
+  if (!ids.length) {
+    console.log(`No preview drafts recorded for ${previewAs} in ${PREVIEW_FILE}. Nothing to delete.`);
+    process.exit(0);
+  }
+  const { data: drafts, error: findError } = await db.from("events").select("id, title")
+    .in("id", ids).eq("host_id", hostIds[0]).eq("publication_status", "draft");
+  if (findError) throw new Error(`Finding preview drafts failed: ${findError.message}`);
+  if (dryRun) {
+    for (const draft of drafts) console.log(`Would delete (private draft): ${draft.title}`);
+    console.log(`\nDry run: ${drafts.length} preview drafts would be deleted. Nothing was changed.`);
+    process.exit(0);
+  }
+  const { data, error } = drafts.length
+    ? await db.from("events").delete().in("id", drafts.map((draft) => draft.id))
+      .eq("host_id", hostIds[0]).eq("publication_status", "draft").select("id")
+    : { data: [], error: null };
   if (error) throw new Error(`Deleting preview drafts failed: ${error.message}`);
+  // Forget deleted drafts, and ones that are already gone or were published.
+  const stillDrafts = new Set(drafts.map((draft) => draft.id));
+  const handled = ids.filter((id) => !stillDrafts.has(id)).concat(data.map((row) => row.id));
+  writeTracked(planPreviewCleanup(readTracked(), previewAs, handled).remaining);
   console.log(`Deleted ${data.length} preview drafts.`);
   process.exit(0);
 }
@@ -124,8 +156,10 @@ if (!rows.length) {
 } else if (dryRun) {
   for (const row of rows) console.log(`Would create${label}: ${row.title}, ${when(row.start_date_time)}`);
 } else {
-  const { error } = await db.from("events").insert(rows);
+  const { data: created, error } = await db.from("events").insert(rows).select("id");
   if (error) throw new Error(`Creating demo events failed: ${error.message}`);
+  // Record preview drafts so --delete-preview removes exactly these.
+  if (previewAs) writeTracked(trackPreviewDrafts(readTracked(), previewAs, created.map((row) => row.id)));
   for (const row of rows) console.log(`Created${label}: ${row.title}, ${when(row.start_date_time)}`);
   if (previewAs) console.log(`\nOpen Your events (Drafts) as ${previewAs} to check them. Remove them with --delete-preview.`);
 }
