@@ -55,7 +55,12 @@ MonoBehaviour:
     materialIndex: 1
   - renderer: {fileID: 1670533639221731471}
     materialIndex: 2
-  shirt: []
+  shirt:
+  - renderer: {fileID: 4212524738942910843}
+    materialIndex: 0
+  pants:
+  - renderer: {fileID: 1136757091297025764}
+    materialIndex: 0
 --- !u!1001 &5098095341824164621
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -596,6 +601,11 @@ PrefabInstance:
 --- !u!4 &768491420662527685 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -3717114202187975224, guid: 88780c74a4c2a5d46975ead8004b9b74, type: 3}
+  m_PrefabInstance: {fileID: 5098095341824164621}
+  m_PrefabAsset: {fileID: 0}
+--- !u!137 &1136757091297025764 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 5262034222266883561, guid: 88780c74a4c2a5d46975ead8004b9b74, type: 3}
   m_PrefabInstance: {fileID: 5098095341824164621}
   m_PrefabAsset: {fileID: 0}
 --- !u!137 &1670533639221731471 stripped

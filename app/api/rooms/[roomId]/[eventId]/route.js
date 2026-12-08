@@ -1,5 +1,35 @@
 import { ApiError, respond } from "@/lib/events/api";
 import { studentContext, checked, publishedEvent } from "@/lib/student/api";
+import { AVATAR_COLORS, AVATAR_LEGACY_COLORS, PROFILE_DEFAULTS } from "@/lib/student/profile";
+
+
+const LegacyToNewColorMap = {
+  "#f2c6a0": "#f6d7c3", 
+  "#d99b72": "#ebc1a0", 
+  "#a96845": "#a9714b", 
+  "#70432f": "#7c4f33",
+  "#241b19": "#2b1d16",
+  "#563527": "#6b4226",
+  "#b47a45": "#c08a3e",
+  "#e5c27b": "#e8d3a2",
+  "#a3422e": "#6b4226",
+  "#a4a4a4": "#e8d3a2",
+  "#532b88": "#7858ba",
+  "#245c94": "#3070ea",
+  "#307357": "#1f9d63",
+  "#ad4a4a": "#dc4438",
+  "#e6b84a": "#e8ac0a",
+}
+
+// Converts legacy avatar colors to the new color palette
+function ConvertLegacyColor(color, field) {
+  const value = color ?? PROFILE_DEFAULTS[field];
+  const converted = AVATAR_LEGACY_COLORS[field].includes(value)
+    ? (LegacyToNewColorMap[value] ?? value)
+    : value;
+  return AVATAR_COLORS[field].includes(converted) ? converted : AVATAR_COLORS[field][0];
+}
+
 
 // Adapt the shared privacy-aware profile data to the shipped Unity contract.
 function avatar(profile, id, fallback) {
@@ -7,9 +37,10 @@ function avatar(profile, id, fallback) {
     id, username: profile?.display_name || fallback, profilePictureUrl: "",
     customization: {
       gender: profile?.avatar_presentation === "Feminine" ? "F" : "M",
-      skinColor: ({ "#f6d7c3": "Fair", "#ebc1a0": "Light", "#d99b72": "Medium", "#a9714b": "Tan", "#7c4f33": "Deep" })[profile?.avatar_skin_color] || "Medium",
-      hairColor: ({ "#e8d3a2": "Blonde", "#6b4226": "Brown", "#563527": "Brown" })[profile?.avatar_hair_color] || "Black",
-      outfitColor: ({ "#3070ea": "Blue", "#1f9d63": "Green", "#dc4438": "Red", "#1b1925": "Black" })[profile?.avatar_shirt_color] || "Purple",
+      skinColor: ConvertLegacyColor(profile?.avatar_skin_color, "avatar_skin_color"),
+      hairColor: ConvertLegacyColor(profile?.avatar_hair_color, "avatar_hair_color"),
+      outfitColor: ConvertLegacyColor(profile?.avatar_shirt_color, "avatar_shirt_color"),
+      pantColor: ConvertLegacyColor(profile?.avatar_pants_color, "avatar_pants_color"),
     },
   };
 }

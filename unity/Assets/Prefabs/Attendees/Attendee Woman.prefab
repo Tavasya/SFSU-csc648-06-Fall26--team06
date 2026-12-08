@@ -56,6 +56,9 @@ MonoBehaviour:
   shirt:
   - renderer: {fileID: 5024646631029237016}
     materialIndex: 0
+  pants:
+  - renderer: {fileID: 5024646631029237016}
+    materialIndex: 2
 --- !u!1001 &7122175052171545682
 PrefabInstance:
   m_ObjectHideFlags: 0
