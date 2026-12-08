@@ -89,6 +89,7 @@
 .shared-profile-info { display: grid; gap: 6px; padding: 4px 4px 0; border-top: 1px solid var(--line); padding-top: 20px; }
 .shared-profile-info h2 { margin: 0; }
 .shared-profile-info p { margin: 0; font-size: 15px; }
+.shared-profile-message { justify-self: start; display: inline-flex; align-items: center; gap: 8px; }
 
 @media (max-width: 800px) {
   .profile-columns { grid-template-columns: 1fr; }

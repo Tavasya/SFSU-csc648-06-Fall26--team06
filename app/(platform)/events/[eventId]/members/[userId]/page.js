@@ -14,6 +14,6 @@ export default async function MemberProfile({ params }) {
   return <>
     <Link className="ga-back" href={`/events/${eventId}`}>← Back to event</Link>
     <div className="ga-heading"><div><p className="ga-muted">Event attendee</p><h1>Member profile</h1></div></div>
-    <SharedProfile profile={profiles[0]} />
+    <SharedProfile profile={profiles[0]} messageHref={`/messages?recipient=${userId}&event=${eventId}`} />
   </>;
 }
