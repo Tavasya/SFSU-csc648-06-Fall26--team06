@@ -1,0 +1,65 @@
+# Keeps the Supabase free-plan project from pausing for inactivity, and makes
+# sure the site always has upcoming demo events (see lib/demo/events.js).
+# Runs every 3 days and on demand from the Actions tab.
+#
+# Scheduled runs only happen from the default branch (main). GitHub turns off
+# scheduled workflows after 60 days without commits, so the last step re-enables
+# this workflow through the GitHub API on every run, which resets that timer
+# without making commits.
+#
+# Repository secrets (Settings → Secrets and variables → Actions):
+#   SUPABASE_URL          the project URL
+#   SUPABASE_PUBLISHABLE_KEY  the public (publishable) key
+#   SUPABASE_SECRET_KEY   server-only secret key
+#   DEMO_HOSTS            team members' account emails, one per line, in this order:
+#                         Tavasya, Phong, Emerson, Emely, David, Kelsey (see lib/demo/catalog.js)
+name: Supabase keep-alive and demo events
+
+on:
+  schedule:
+    - cron: "17 15 */3 * *" # every 3 days, 15:17 UTC (7–8 AM campus time)
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Only print the demo events that would be created"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  actions: write # for the last step: keep this workflow enabled
+
+concurrency:
+  group: supabase-keepalive
+  cancel-in-progress: false
+
+jobs:
+  keepalive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Ping Supabase and refresh demo events
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          DEMO_HOSTS: ${{ secrets.DEMO_HOSTS }}
+        run: node scripts/demo/refresh-demo-events.mjs ${{ inputs.dry_run && '--dry-run' || '' }}
+
+      - name: Keep this workflow from being turned off for inactivity
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method PUT "repos/${{ github.repository }}/actions/workflows/supabase-keepalive.yml/enable"

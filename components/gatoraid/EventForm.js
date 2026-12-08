@@ -205,6 +205,11 @@ export default function EventForm({
     </label>
   );
   const location = locations.find((l) => l.id === values.location_id);
+  // The search box narrows the Campus location dropdown; it doesn't pick a location by itself.
+  const searchText = locationSearch.trim().toLowerCase();
+  const matchingLocations = locations.filter((l) =>
+    `${l.building_name} ${l.building_code || ""}`.toLowerCase().includes(searchText),
+  );
   // Categories in the order the host picked them; the first one picks the banner.
   const categoryNames = orderedCategoryNames(values.category_ids, categories);
   const banner = bannerFor(categoryNames[0]);
@@ -369,7 +374,15 @@ export default function EventForm({
                 value={locationSearch}
                 onChange={(e) => setLocationSearch(e.target.value)}
                 placeholder="Search by name or building code, e.g. TH or Quad"
+                aria-describedby="location-search-help"
               />
+              <small id="location-search-help" className="ga-muted" aria-live="polite">
+                {!searchText
+                  ? "Type to shorten the Campus location list below, then choose your location from that list."
+                  : matchingLocations.length
+                    ? `${matchingLocations.length} of ${locations.length} locations match. Now choose one from the Campus location list.`
+                    : "No locations match. Try a different name or building code, or clear the search."}
+              </small>
             </label>
             <div className="ga-field-row">
               <label>
@@ -390,15 +403,16 @@ export default function EventForm({
                   }}
                   aria-invalid={!!errors.location_id}
                 >
-                  <option value="">Choose a building or outdoor space</option>
+                  <option value="">
+                    {searchText && !matchingLocations.length
+                      ? "No matches, clear the search to see all"
+                      : searchText
+                        ? `Choose from ${matchingLocations.length} matching ${matchingLocations.length === 1 ? "location" : "locations"}`
+                        : "Choose a building or outdoor space"}
+                  </option>
                   {locations
-                    .filter(
-                      (l) =>
-                        l.id === values.location_id ||
-                        `${l.building_name} ${l.building_code || ""}`
-                          .toLowerCase()
-                          .includes(locationSearch.trim().toLowerCase()),
-                    )
+                    // Keep the chosen location listed even when the search no longer matches it.
+                    .filter((l) => l.id === values.location_id || matchingLocations.includes(l))
                     .map((l) => (
                       <option key={l.id} value={l.id}>
                         {l.building_name}
