@@ -7,7 +7,7 @@ import { isSplatModel, roomModelUrl, roomViewHref } from "../lib/rooms/model.js"
 import { startView } from "../lib/rooms/splat-view.js";
 
 test("only .spz files are splats; .glb and missing files stay on Unity", () => {
-  assert.equal(isSplatModel("leake_street_arches.spz"), true);
+  assert.equal(isSplatModel("example_room.spz"), true);
   assert.equal(isSplatModel("Scans/Gallery.SPZ"), true);
   assert.equal(isSplatModel("science_213.glb"), false);
   assert.equal(isSplatModel("cesar_rigoberta_menchu_hall_f1.glb"), false);
@@ -17,8 +17,8 @@ test("only .spz files are splats; .glb and missing files stay on Unity", () => {
 
 test("roomModelUrl links to the public rooms bucket", () => {
   assert.equal(
-    roomModelUrl("https://abc.supabase.co/", "leake_street_arches.spz"),
-    "https://abc.supabase.co/storage/v1/object/public/rooms/leake_street_arches.spz",
+    roomModelUrl("https://abc.supabase.co/", "example_room.spz"),
+    "https://abc.supabase.co/storage/v1/object/public/rooms/example_room.spz",
   );
   assert.equal(
     roomModelUrl("https://abc.supabase.co", "fine arts/gallery #1.spz"),
@@ -29,7 +29,7 @@ test("roomModelUrl links to the public rooms bucket", () => {
 });
 
 test("Full 3D view goes to the splat page for .spz and the Unity page otherwise", () => {
-  assert.equal(roomViewHref({ id: 3, modelPath: "leake_street_arches.spz" }), "/rooms/3/splat");
+  assert.equal(roomViewHref({ id: 3, modelPath: "example_room.spz" }), "/rooms/3/splat");
   assert.equal(roomViewHref({ id: 2, modelPath: "science_213.glb" }), "/rooms/2/3d");
   assert.equal(roomViewHref({ id: 1 }), "/rooms/1/3d"); // older data without modelPath
 });
