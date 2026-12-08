@@ -8,7 +8,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { CalendarDays, Eye, EyeOff } from "lucide-react";
 import { validatePassword } from "@/lib/password/password-validation";
-import { CHECK_EMAIL_MESSAGE, PASSWORD_RULES_MESSAGE, safeNextPath } from "@/lib/auth/auth";
+import { authErrorMessage, PASSWORD_RULES_MESSAGE, safeNextPath, UNVERIFIED_MESSAGE } from "@/lib/auth/auth";
 import PasswordStrength from "@/components/password/password-strength";
 import Link from "next/link";
 
@@ -38,6 +38,7 @@ function LoginForm() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState("");
+  const [needsVerification, setNeedsVerification] = useState(false);
 
   async function resendVerification() {
     if (!email.trim()) return setMessage("Enter your email address first.");
@@ -51,6 +52,7 @@ function LoginForm() {
     e.preventDefault();
     setBusy(true);
     setMessage("");
+    setNeedsVerification(false);
     const values = new FormData(e.currentTarget),
       db = createClient();
     const credentials = {
@@ -76,7 +78,11 @@ function LoginForm() {
       ? await db.auth.signUp({ ...credentials, options: { data: { display_name: String(values.get("name")).trim() } } })
       : await db.auth.signInWithPassword(credentials);
     setBusy(false);
-    if (error) return setMessage(error.message);
+    if (error) {
+      const errorMessage = authErrorMessage(error);
+      setNeedsVerification(!signup && errorMessage === UNVERIFIED_MESSAGE);
+      return setMessage(errorMessage);
+    }
     if (data.session) {
       // ?next=/schedule sends students back to the page that asked them to
       // sign in. Only paths on this site are allowed ("/x", not "//other.site").
@@ -109,7 +115,7 @@ function LoginForm() {
             autoComplete="email"
             required
             value={email}
-            onChange={(event) => setEmail(event.target.value)}
+            onChange={(event) => { setEmail(event.target.value); setNeedsVerification(false); }}
             placeholder="you@sfsu.edu"
           />
         </label>
@@ -149,7 +155,8 @@ function LoginForm() {
                 color: "#6B7280",
               }}
             >
-              {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+              {/* The icon shows the current state: crossed out while the password is hidden. */}
+              {showPassword ? <Eye size={20} /> : <EyeOff size={20} />}
             </button>
           </div>
         </label>
@@ -174,6 +181,7 @@ function LoginForm() {
         onClick={() => {
           setSignup(!signup);
           setMessage("");
+          setNeedsVerification(false);
           setPassword("");
           setShowPassword(false);
         }}
@@ -182,9 +190,8 @@ function LoginForm() {
           ? "Already have an account? Sign in"
           : "New here? Create an account"}
       </button>
-      <button type="button" className="ga-text-button" disabled={busy} onClick={resendVerification}>Resend verification email</button>
-      <br></br>
-      {!signup && <Link className="ga-text-button" href="/forgot-password">Forgot password?</Link>}
+      {needsVerification && <div><button type="button" className="ga-text-button" disabled={busy} onClick={resendVerification}>Resend verification email</button></div>}
+      {!signup && <div><Link className="ga-text-button" href="/forgot-password">Forgot password?</Link></div>}
 
       <p className="ga-muted ga-small">
         Anyone with an account can create events and manage the events they own.

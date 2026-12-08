@@ -43,13 +43,14 @@ GatorAid is a web app that helps SFSU students discover campus events and find t
 - **Find:** see every event on an interactive campus map.
 - **Step inside:** explore the venue in 3D before you go.
 - **Ask:** Allison, our AI assistant, answers questions about events and campus.
-- **Host:** any signed-in student can create and publish events.
+- **Connect:** design a 3D avatar, see who's going and message other attendees or the organizer before the event.
+- **Host:** any signed-in student can create and publish events, see who's attending and view attendee demographics.
 
 ### Niantic 3D scans
 
 What sets GatorAid apart is Niantic's 3D scans. A flyer can tell a student when and where an event is, but not what it will feel like to walk in. Venues are captured with Niantic's Scaniverse and shown in the browser, so students can step inside before they arrive and see the room's size and layout and whether it works for them. By connecting real campus spaces to the events happening in them, GatorAid turns "I might go" into "I know where I'm going."
 
-Next, we're making those spaces social: students who RSVP will appear as customizable 3D avatars inside the venue, and they can see who else is going and message them before the event starts.
+Those spaces are also social: students who opt in appear as their customizable 3D avatars in room previews, and they can see who else is going and message them before the event starts.
 
 ---
 
@@ -94,29 +95,32 @@ Next, we're making those spaces social: students who RSVP will appear as customi
 
 | Feature | What it does |
 | --- | --- |
-| **Homepage** | Shows what GatorAid is for, the events happening this week (or the next upcoming ones if the week is empty), a campus map preview, a 3D room preview and live project stats. |
-| **Explore events** | Browse every published upcoming event. Search and filter by date, category, location and accessibility. Sort by best match, soonest, latest, A–Z, free first or newest. |
-| **Event details** | Date, time, location, capacity, spots left, accessibility, contact and description, with a mini map and a link into the 3D room when one exists. |
-| **Save & RSVP** | Save events for later and RSVP as Going, Interested or Not going. These are independent of each other. Full events refuse new "Going" RSVPs, and hosts can't RSVP to their own events. |
-| **Interests & For You** | Pick the categories you care about. For You ranks matching events and explains why each one was recommended. |
+| **Homepage** | What GatorAid is for, **Popular on campus** (ranked by saves and RSVPs) and **Happening this week** (or the next upcoming events if the week is empty), a campus map preview, a 3D room preview and live project stats. Empty sections show a friendly message instead of disappearing. |
+| **Explore events** | Browse every published upcoming event. Search and filter by date, category, location and accessibility. Sort by best match, soonest, latest, most popular, A–Z, free first or newest, and switch between grid and list view. |
+| **Event details** | Date, time, location, capacity, spots left, accessibility, contact and description, with a mini map, a link into the 3D room when one exists, and the organizer's name when their profile is public. |
+| **Save & RSVP** | Save events for later and RSVP as Going, Interested or Not going. These are independent of each other. Full events refuse new "Going" RSVPs, and hosts can't RSVP to their own events. After an event, students can mark it as attended. |
+| **Your plans** | Tabs for Going, Interested and Not going (upcoming events only), Saved, Attended (past events) and RSVP history (past or cancelled RSVPs). Events you host are left out. Soonest upcoming events first, then past events. Grid or list view. |
+| **Interests & For You** | Pick the categories you care about. For You ranks matching events, shows a match percentage and why each one was recommended, and labels each event "Fits your schedule" (green) or "Doesn't fit your schedule" (red). |
 | **AI Schedule Scanner** | Upload a photo or PDF of your schedule. Gemini extracts it into classes, work shifts, practices or other commitments. You review and confirm, and it's saved to your account. |
-| **Schedule-aware events** | "Fits my schedule" filter, conflict badges on events, and a reminder before you RSVP to something that overlaps a commitment. |
-| **Your calendar** | A week view of your RSVPs alongside your saved commitments. |
+| **Schedule-aware events** | "Fits my schedule" filter, conflict labels on events (including events that run past midnight), and a reminder before you RSVP to something that overlaps a commitment. |
+| **Your calendar** | A week view of your events and commitments. Filter by Attending, Interested and Saved. Saved events you also RSVP'd to keep a bookmark marker, and events that overlap a commitment are outlined in yellow. |
 | **Allison (AI assistant)** | Ask about campus events, locations and how to use GatorAid. Answers come from live GatorAid data and link to real events. Allison can also summarize or compare events. |
 | **Campus map** | A to-scale 2D SFSU map built from OpenStreetMap data. Buildings with upcoming events are highlighted, and you can filter events by time and category, then save or RSVP from the map. |
-| **3D room exploration** | Rooms scanned with Scaniverse open in the browser as a Unity WebGL scene, reached from the map or an event page. |
+| **3D room exploration** | Rooms scanned with Scaniverse open in the browser as a Unity WebGL scene or a Gaussian-splat preview, reached from the map or an event page. |
+| **Email notifications** | Optional emails when a saved or RSVP'd event is cancelled or updated, and reminders before it starts. Each type can be turned off in your profile. |
+| **Profile** | Name, academic year, major and optional gender, interests, privacy and notification settings, and appearance, with a sticky save bar. |
 | **Dark mode & accessibility** | Light and dark themes, keyboard-friendly navigation, and dedicated Accessibility, Privacy and FAQ pages. |
 
-### Meet attendees before the event *(in development)*
+### Meet attendees before the event
 
 | Feature | What it does |
 | --- | --- |
-| **Customizable 3D avatars** | Each student creates a unique avatar: gender presentation, skin tone, hair style, hair color and outfit color. It's created during onboarding or from Profile, with a live Unity preview. |
-| **RSVP avatars in the venue** | When a student RSVPs "Going", their avatar appears inside the event's scanned venue. Only students who RSVP'd can see who else is going. Students who haven't RSVP'd see a blurred room. |
-| **Attendee hover card** | Hover (or tap on phone) another avatar to see their name, year and major, SFSU email, interests and the interests you share, with **View profile** and **Message** buttons. |
-| **Attendee profiles** | A public profile with the student's avatar, interests and the events you're both going to. Includes Block and Report. |
-| **In-app messaging** | Direct messages between students going to the same event, grouped by event in a Messages inbox. Messages update in real time, with read receipts ("Seen · time"), a typing indicator, unread counts and icebreakers based on shared interests. |
-| **Privacy controls** | Students choose whether their avatar and email are shown, and can hide their avatar for a single event while keeping their RSVP. |
+| **Customizable 3D avatars** | Choose a body shape, skin tone, hair color, top color and pants color (12-color palettes) on your profile, with a live 3D preview you can rotate. |
+| **Avatars in room previews** | In a venue's 3D splat preview, attendees who opted in appear as their avatars, so you can see who's coming. |
+| **Profile sharing** | Off by default. When on, your name, academic year and major appear on your organizer profile and to organizers and other opted-in attendees. Your avatar is always visible, and your email is never shared. |
+| **Attendee connections** | Off by default. When on and you RSVP Going, other opted-in attendees of the same event can find your profile and message you. |
+| **Organizer profiles** | Each event links to its organizer's profile: their avatar, details (if shared) and upcoming events as clickable cards. |
+| **Messaging** | Private conversations with other opted-in attendees or an event's organizer, in a Messages inbox that updates in real time. Messages show Delivered or Read, and the inbox shows an unread count per conversation. |
 
 ### For hosts (any signed-in student)
 
@@ -125,7 +129,10 @@ Next, we're making those spaces social: students who RSVP will appear as customi
 | **Create events** | Title, description, date/time, campus building and room (76 SFSU locations with room suggestions), categories, capacity, accessibility, contact info and a cover image. |
 | **Draft → preview → publish** | Events start as private drafts. Hosts preview them exactly as students will see them, then publish. |
 | **Edit, cancel & delete** | Hosts can only change their own events. |
-| **My hosted events** | Each event's status plus RSVP and save counts. Hosts see counts only, never which students. |
+| **Your events dashboard** | Each event's status plus RSVP and save counts. The Upcoming, Drafts and RSVPs cards are clickable, and the dashboard also summarizes your own plans as a student. |
+| **Who's attending** | Students RSVP'd Going to each of your published events, grouped by month into upcoming and past. Select a student to see their avatar and shared details. Interested RSVPs and saves stay private: hosts only see who is attending. |
+| **Attendee demographics** | Bar charts of academic year and major across your active events, and per event on its attendees page. Only students with public profiles are included, and the card notes how many attending students keep theirs private. Counts only, never names. |
+| **Cancel with a message** | Cancelling an event notifies students who saved or RSVP'd to it. |
 
 ### Design (Figma)
 
@@ -207,7 +214,9 @@ app/                            ── Pages and API (Next.js App Router)
 ├── about/                      Team "Meet the team" page
 ├── (platform)/                 App pages that share the header/footer layout
 │   ├── events/                 Explore, event details, For You
-│   ├── host/events/            Host dashboard, create, edit, preview
+│   ├── host/                   Host dashboard, create, edit, preview, attendees
+│   ├── organizers/  messages/  Organizer profiles, Messages inbox
+│   ├── profile/                Profile, avatar and settings
 │   ├── map/                    Interactive campus map
 │   ├── rooms/                  3D rooms (Unity)
 │   ├── assistant/              Allison, the AI assistant
@@ -259,16 +268,23 @@ proxy.js                        Refreshes the Supabase session for pages and API
 | `/events` | Explore events (search, filter, sort) |
 | `/events/[eventId]` | Event details, save & RSVP |
 | `/events/for-you` | Personalized recommendations |
-| `/saved` | Saved events |
+| `/saved` | Your plans (going, interested, saved, attended, not going, RSVP history) |
 | `/interests` | Choose interests |
 | `/schedule` | AI Schedule Scanner and saved commitments |
 | `/calendar` | Your week: RSVPs + commitments |
 | `/assistant` | Allison, the AI assistant |
 | `/map` | Interactive campus map |
 | `/rooms/[roomId]/3d` | 3D room (Unity) |
-| `/host/events` | Host dashboard |
+| `/host/events` | Host dashboard (your events, plans summary, demographics) |
+| `/host/attendees` | Who's attending all your events, by month |
+| `/host/events/[id]/attendees` | One event's attendees and demographics |
+| `/organizers/[hostId]` | Organizer profile and upcoming events |
+| `/events/[eventId]/connections` · `/events/[eventId]/members/[userId]` | Opted-in attendees of an event · one attendee's profile |
+| `/messages` | Messages inbox |
+| `/profile` | Profile, avatar, privacy and notifications |
+| `/rooms/[roomId]/splat` | 3D splat room preview with attendee avatars |
 | `/host/events/new` · `/host/events/[id]/edit` · `/host/events/[id]/preview` | Create · edit · preview an event |
-| `/login` | Sign in / create account |
+| `/login` · `/forgot-password` · `/reset-password` | Sign in, create account, reset password |
 | `/about` · `/about-gatoraid` · `/faq` · `/accessibility` · `/privacy` | Team, mission and info pages |
 
 ### API
@@ -282,6 +298,13 @@ All mutations require a signed-in session and a same-origin request. JSON in, JS
 | `/api/events/for-you` | GET | Recommendations with reasons |
 | `/api/events/[eventId]/saved` | GET, PUT, DELETE | Save / unsave |
 | `/api/events/[eventId]/rsvps/me` | GET, PUT | Your RSVP status |
+| `/api/events/[eventId]/attendance` | GET, PUT | Mark a past event as attended |
+| `/api/events/[eventId]/attendees` | GET | Opted-in attendees of an event you're attending |
+| `/api/users/me/profile` | GET, PUT | Your profile, avatar, privacy and notification settings |
+| `/api/users/me/attended-events` | GET | Events you marked as attended |
+| `/api/conversations` | GET, POST | Your conversations · start one |
+| `/api/conversations/[id]/messages` | GET, POST | Read · send messages |
+| `/api/conversations/[id]/read` | POST | Mark a conversation as read |
 | `/api/users/me/interests` | GET, PUT | Your interests |
 | `/api/users/me/saved-events` · `/api/users/me/rsvps` | GET | Your saved events · your RSVPs |
 | `/api/users/me/schedule` | GET, PUT | Your saved commitments |
@@ -289,11 +312,13 @@ All mutations require a signed-in session and a same-origin request. JSON in, JS
 | `/api/host/events` | GET, POST | Your hosted events · create a draft |
 | `/api/host/events/[eventId]` | GET, PATCH, DELETE | Edit or delete your event |
 | `/api/host/events/[eventId]/publish` | POST | Publish a draft |
+| `/api/host/events/[eventId]/cancel` | POST | Cancel an event with a message |
+| `/api/notifications/process` | POST | Send queued notification emails (needs `CRON_SECRET`) |
 | `/api/locations` · `/api/locations/[id]` · `/api/locations/[id]/events` | GET | Campus locations and their events |
 | `/api/rooms/[roomId]/info` · `/api/rooms/[roomId]/3d-model` | GET | 3D room details and model URL |
 | `/api/assistant` | POST | Ask Allison |
 
-More detail: [docs/host-events.md](docs/host-events.md), [docs/student-features.md](docs/student-features.md), [docs/campus-map.md](docs/campus-map.md), [docs/calendar.md](docs/calendar.md).
+More detail: [docs/host-events.md](docs/host-events.md), [docs/student-features.md](docs/student-features.md), [docs/user-profile.md](docs/user-profile.md), [docs/campus-map.md](docs/campus-map.md), [docs/calendar.md](docs/calendar.md), [docs/notification-email-worker.md](docs/notification-email-worker.md).
 
 ---
 
@@ -307,7 +332,8 @@ More detail: [docs/host-events.md](docs/host-events.md), [docs/student-features.
 ## Backend
 
 - **Next.js route handlers** in `app/api/**` form a small REST API. Each handler validates its input, resolves the user from the Supabase session, and returns clear errors (`401`, `403`, `404`, `409`, `422`).
-- **Supabase** provides Auth, PostgreSQL, RLS and Storage. The app only uses the public (publishable) key; no service-role key is needed, because permissions live in the database.
+- **Supabase** provides Auth, PostgreSQL, RLS, Realtime (live messages) and Storage. Pages and most routes use the public (publishable) key, so RLS decides permissions. A few server-only routes (messaging and the notification worker) also use the secret key, which never reaches the browser.
+- **Privacy-preserving database functions** return only what a user may see: engagement counts and demographics for a host's own events, and organizer profiles and attendee lists that respect each student's sharing settings.
 - **Database functions & triggers** handle work that must be atomic or trusted: replacing a student's schedule, counting attendance, enforcing RSVP capacity, and blocking self-RSVP.
 - **AI:** `app/api/assistant` grounds Gemini in live GatorAid data (events, locations), and `app/api/users/me/schedule/scan` returns structured commitments for the student to review.
 
@@ -325,8 +351,12 @@ PostgreSQL on Supabase. Every change is a migration in [`supabase/migrations/`](
 | `student_preferences` | A student's interests |
 | `saved_events` · `event_rsvps` | Saves and RSVPs (one row per user and event) |
 | `student_class_schedules` | Saved commitments (class, work, practice, other) |
+| `student_profiles` | Name, academic year, major, gender, avatar, privacy and notification settings |
+| `attended_events` | Events a student marked as attended |
+| `conversations` · `messages` | Private conversations and messages, with delivered and read times |
+| `notification_queue` | Emails waiting to be sent by the notification worker |
 
-**Row-Level Security** is on for every table. Published events are public, drafts are visible only to their host, and personal tables (`saved_events`, `event_rsvps`, preferences, schedules) are readable and writable only by their owner.
+**Row-Level Security** is on for every table. Published events are public, drafts are visible only to their host, and personal tables (`saved_events`, `event_rsvps`, preferences, schedules, profiles) are readable and writable only by their owner. Conversations are visible only to their participants.
 
 **Migrations are applied by hand in the Supabase SQL editor, in timestamp order.** They are written to be safe to re-run. When a PR adds a migration, say so in the PR description so it gets applied to the shared project before merging.
 
@@ -352,6 +382,8 @@ npm run dev                    # http://localhost:3000
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Yes | Publishable (anon) key, safe for the browser |
 | `GEMINI_API_KEY` | For AI features | Allison and the Schedule Scanner |
 | `GEMINI_MODEL` | Optional | Overrides the default Gemini model |
+| `SUPABASE_SECRET_KEY` | For messaging and emails | Server only, never prefix with `NEXT_PUBLIC_`. Without it, Messages and the attendee panel show "request could not be completed" |
+| `GMAIL_USER` · `GMAIL_APP_PASSWORD` · `CRON_SECRET` | For notification emails | See [docs/notification-email-worker.md](docs/notification-email-worker.md) |
 
 Never commit `.env.local` or paste keys into issues, PRs or chat.
 
@@ -382,6 +414,16 @@ Testing and code quality for GatorAid were completed in **Milestone 4**. Full de
 | **Integration testing** | End-to-end test cases for the P1 features, run in the browser; failures logged and fixed through GitHub Issues | [M4 report](milestones/m4/CSC648-848%20Section%206%20Milestone4%20Team%206.pdf), [Issues](https://github.com/Tavasya/SFSU-csc648-06-Fall26--team06/issues?q=is%3Aissue) |
 | **Coding style** | Next.js ESLint rules (`eslint-config-next`), enforced with `npm run lint` | [`eslint.config.mjs`](eslint.config.mjs) |
 | **Documentation** | JSDoc comments on public functions and components, generated into an HTML reference | [`docs/api-documentation.md`](docs/api-documentation.md), [M4 HTML docs](milestones/m4/m4-documentation/api/index.html) |
+
+Additional coverage includes:
+
+- event validation, sorting and engagement counts
+- student APIs, using an in-memory Supabase mock (saves, RSVPs, capacity, self-RSVP guard)
+- calendar and schedule logic (filters, overlaps, overnight conflicts)
+- Your plans tabs, message receipts and organizer names
+- map data and room models
+- the assistant's query parsing
+- same-origin checks
 
 ### Unit tests
 
@@ -447,7 +489,7 @@ feature/<name>  ──PR──▶  develop  ──PR──▶  main  ──▶  
 - **Vercel** builds the project automatically from GitHub.
   - Merges to `main` deploy to production: https://sfsu-csc648-06-fall26-team06-three.vercel.app
   - Every pushed branch and PR gets its own **preview URL** for review.
-- Environment variables (Supabase URL/key, Gemini key) are set in Vercel → Project Settings → Environment Variables for both Production and Preview.
+- Environment variables (Supabase URL and keys, Gemini key, email worker settings) are set in Vercel → Project Settings → Environment Variables for both Production and Preview.
 - Database migrations are **not** run by the deploy. Apply them in Supabase (see [Database](#database)) *before* merging code that depends on them.
 - Unity WebGL builds are served as static files from `public/unity/`. Large 3D models are stored in Supabase Storage.
 

@@ -31,6 +31,7 @@ const profile = (userId, displayName = "Student") => ({
   academic_year: "Junior",
   major: "Computer Science",
   attendee_visible: true,
+  profile_public: true,
 });
 
 const event = (hostId = HOST, publicationStatus = "published") => ({
@@ -438,4 +439,23 @@ test("conversation history redacts profile details after connections are disable
   const response = await result(await getConversations(request("GET")));
   assert.equal(response.data.conversations[0].other_user.display_name, "Student");
   assert.equal(response.data.conversations[0].other_user.major, "");
+});
+
+
+test("any signed-in student can message the published event organizer without an RSVP", async () => {
+  setup({ tables: { event_rsvps: [], student_profiles: [] } });
+  const draft = await result(await postConversation(postRequest({ event_id: EVENT, other_user_id: HOST })));
+  assert.equal(draft.status, 200);
+  assert.equal(draft.data.other_user.display_name, "Organizer");
+  const sent = await result(await postConversation(postRequest({ event_id: EVENT, other_user_id: HOST, content: "Question about the event" })));
+  assert.equal(sent.status, 200);
+  assert.equal(sent.data.message.content, "Question about the event");
+});
+
+test("organizer messaging respects private profile details", async () => {
+  setup({ tables: { student_profiles: [{ ...profile(HOST, "Private name"), profile_public: false }] } });
+  const draft = await result(await postConversation(postRequest({ event_id: EVENT, other_user_id: HOST })));
+  assert.equal(draft.status, 200);
+  assert.equal(draft.data.other_user.display_name, "Organizer");
+  assert.equal(draft.data.other_user.major, "");
 });

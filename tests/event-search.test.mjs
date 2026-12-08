@@ -84,6 +84,29 @@ test("filters combine, and no match returns an empty list for the empty state", 
   assert.deepEqual(filterEvents([], CATEGORIES, filters), []);
 });
 
+test("search finds events by organizer name", () => {
+  const events = [
+    { id: "k", title: "Study jam", host_name: "Kelsey Codilla" },
+    { id: "d", title: "Board games", host_name: "David" },
+    { id: "x", title: "Open mic" },
+  ];
+  const search = (query) => ids(filterEvents(events, CATEGORIES, { ...EMPTY_FILTERS, query }));
+  assert.deepEqual(search("kelsey"), ["k"]);
+  assert.deepEqual(search("DAVID"), ["d"]);
+});
+
+test("cost filter: free only or paid only", () => {
+  const events = [
+    { id: "free", admission_type: "free" },
+    { id: "paid", admission_type: "paid" },
+  ];
+  const only = (cost) => ids(filterEvents(events, CATEGORIES, { ...EMPTY_FILTERS, cost }));
+  assert.deepEqual(only(""), ["free", "paid"]);
+  assert.deepEqual(only("free"), ["free"]);
+  assert.deepEqual(only("paid"), ["paid"]);
+  assert.equal(hasActiveFilters({ ...EMPTY_FILTERS, cost: "paid" }), true);
+});
+
 test("accessibility filter: wheelchair, ASL, or both", () => {
   const events = [
     { id: "ramp", wheelchair_accessible: true, asl_available: false },

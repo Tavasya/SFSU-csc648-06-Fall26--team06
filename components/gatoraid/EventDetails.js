@@ -14,6 +14,10 @@ import {
   Megaphone,
   Pencil,
   UserRound,
+  MessageCircle,
+  CalendarClock,
+  Radio,
+  CircleCheck,
 } from "lucide-react";
 import Link from "next/link";
 import EventPlacePreview from "@/components/map/EventPlacePreview";
@@ -26,7 +30,10 @@ import {
   bannerStyle,
   orderedCategoryNames,
 } from "@/lib/events/banner";
-import { backLink, capacityText, contactHref, hostLabel } from "@/lib/events/details";
+import { backLink, capacityText, contactHref, hostLabel, PHASE_LABELS } from "@/lib/events/details";
+
+// R3.6: the status line under the title. Cancelled events use the cancellation notice instead.
+const PHASE_ICONS = { upcoming: CalendarClock, ongoing: Radio, completed: CircleCheck };
 /**
  * Render event details, status, accessibility, organizer information, map and available scan previews.
  * @function EventDetails
@@ -53,10 +60,12 @@ export default function EventDetails({
   hostName,
   preview = false,
   isHost = false, // the signed-in user created this event
+  signedIn = false,
   rooms = [],
   places, // the Campus Map places, for the Location section's small map
   from = null, // "assistant" when opened from the AI Assistant (Allison)
   past = false,
+  phase = null, // "upcoming", "ongoing", "completed" or "cancelled" (eventPhase)
 }) {
   // Categories in the host's order; the first one picks the banner.
   const categoryNames = orderedCategoryNames(event.category_ids, categories);
@@ -126,8 +135,22 @@ export default function EventDetails({
             ))}
           </div>
           <h1>{event.title}</h1>
+          {phase && PHASE_ICONS[phase] && (() => {
+            const Icon = PHASE_ICONS[phase];
+            return (
+              <p className={`ga-event-status is-${phase}`}>
+                <Icon size={15} aria-hidden="true" />
+                <strong>{PHASE_LABELS[phase]}</strong>
+                {phase === "ongoing" && <span>· until {fmt(event.end_date_time, { hour: "numeric", minute: "2-digit" })}</span>}
+                {phase === "completed" && <span>· This event has ended</span>}
+              </p>
+            );
+          })()}
           <p className="ga-muted">Hosted by {host}</p>
-          {!preview && <Link className="ga-button secondary ga-profile-button" href={`/organizers/${event.host_id}`}><UserRound size={16} aria-hidden="true" /> View organizer profile</Link>}
+          {!preview && <div className="ga-organizer-actions">
+            <Link className="ga-button secondary ga-profile-button" href={`/organizers/${event.host_id}`}><UserRound size={16} aria-hidden="true" /> View organizer profile</Link>
+            {!isHost && <Link className="ga-button secondary ga-profile-button" href={signedIn ? `/messages?recipient=${event.host_id}&event=${event.id}` : `/login?next=${encodeURIComponent(`/messages?recipient=${event.host_id}&event=${event.id}`)}`}><MessageCircle size={16} aria-hidden="true" /> Message organizer</Link>}
+          </div>}
           {event.status === "cancelled" && (
             <div className="ga-detail-cancelled-notice">
               <span className="ga-badge cancelled">Cancelled</span>
@@ -223,7 +246,8 @@ export default function EventDetails({
               : "Manage your saved event and RSVP below."}
           </p>
           {!preview && !isHost && <EventActions event={event} past={past} />}
-          {!preview && <EventAttendees event={event} />}
+          {!preview && !isHost && <EventAttendees event={event} />}
+          {isHost && !preview && <Link className="ga-button secondary ga-attendee-button" href={`/host/events/${event.id}/attendees`}><Users size={15} aria-hidden="true" /> View attendees</Link>}
           {isHost && !preview && (
             <p className="ga-small ga-muted">
               Hosts can&apos;t save or RSVP to their own events.

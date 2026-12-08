@@ -7,7 +7,8 @@
  *
  * PURPOSE:
  * The GatorAid homepage (/). Explains the problem GatorAid solves, highlights
- * the features that set it apart (schedule fit, campus map, Allison), and
+ * the features that set it apart (schedule fit, campus map, 3D rooms and
+ * avatars, messaging, Allison), and
  * previews real published events happening this week.
  *
  * Lives outside the (platform) route group, so it has its own top bar instead
@@ -20,10 +21,11 @@ import {
   ArrowRight,
   Briefcase,
   BellRing,
-  BookmarkCheck,
+  Bell,
   Box,
   CalendarCheck2,
   CalendarDays,
+  Flame,
   CalendarX2,
   Check,
   Clock,
@@ -33,10 +35,9 @@ import {
   MapPin,
   Megaphone,
   MessageSquareText,
+  MessagesSquare,
   Search,
   Sparkles,
-  Upload,
-  Users,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import SiteHeader from "@/components/gatoraid/SiteHeader";
@@ -46,7 +47,7 @@ import RoomPreview from "@/components/home/RoomPreview";
 import ScrollReveal from "@/components/home/ScrollReveal";
 import HeroCircles from "@/components/home/HeroCircles";
 import { loadMapEvents } from "@/lib/map/page-data";
-import { QUICK_LINKS, homeEventCard, pickHomeEvents } from "@/lib/home/home";
+import { HOME_EVENT_COUNT, QUICK_LINKS, homeEventCard, pickHomeEvents } from "@/lib/home/home";
 import { bannerFor, bannerStyle } from "@/lib/events/banner";
 import "./home.css";
 
@@ -97,32 +98,6 @@ const AUDIENCES = [
   },
 ];
 
-const MORE = [
-  {
-    Icon: Upload,
-    title: "Schedule scanner",
-    text: "Scan your class schedule, then add work and other commitments.",
-    href: "/schedule",
-  },
-  {
-    Icon: BookmarkCheck,
-    title: "Your plans",
-    text: "Everything you saved or RSVP'd to, in one list.",
-    href: "/saved",
-  },
-  {
-    Icon: CalendarDays,
-    title: "Your calendar",
-    text: "Your schedule and events in one weekly view.",
-    href: "/calendar",
-  },
-  {
-    Icon: Users,
-    title: "For organizers",
-    text: "Create, preview and publish events, and track RSVPs.",
-    href: "/host/events",
-  },
-];
 
 // Short versions of the values on /about-gatoraid.
 const VALUES = [
@@ -177,7 +152,9 @@ async function loadEvents() {
     const scores = new Map((popularity.data || []).map((row) => [row.event_id, Number(row.score)]));
 
     return { ...pickHomeEvents(events, now), categories: categories ?? [],
-      popular: popularity.error ? [] : [...events].sort((a, b) => (scores.get(b.id) ?? 0) - (scores.get(a.id) ?? 0)).slice(0, SHOWN) };
+      // Only events someone saved or RSVP'd to count as popular.
+      popular: popularity.error ? [] : events.filter((event) => (scores.get(event.id) ?? 0) > 0)
+        .sort((a, b) => scores.get(b.id) - scores.get(a.id)).slice(0, HOME_EVENT_COUNT) };
   } catch (error) {
     console.warn("Homepage events unavailable:", error.message);
     return { events: [], isThisWeek: true, categories: [] };
@@ -347,62 +324,79 @@ export default async function Home() {
               cta="Ask Allison"
               visual={<AssistantVisual />}
             />
+            <Feature
+              Icon={MessagesSquare}
+              label="Connect before you go"
+              title="Meet people before you walk in the door"
+              text="Design your own 3D avatar, then opt in to connect with other students attending the same event. Message them to find someone to go with, or message the organizer with a question. In 3D room previews, you can even see who's coming as their avatars."
+              href="/profile"
+              cta="Customize your avatar"
+              visual={<ConnectVisual />}
+            />
 
-            <div className="home-more">
-              {MORE.map(({ Icon, title, text, href }) => (
-                <Link className="home-more-item" href={href} key={title}>
-                  <Icon size={18} />
-                  <div>
-                    <h3>{title}</h3>
-                    <p>{text}</p>
-                  </div>
-                </Link>
-              ))}
-            </div>
           </div>
         </section>
 
-        {/* Real events */}
-        {popular.length > 0 && <section className="home-section"><div className="site-wrap">
-          <div className="home-events-head"><div><p className="home-eyebrow">Discover campus</p><h2>Popular on campus</h2>
-            <p>Ranked by saves and RSVPs.</p></div><Link className="home-link" href="/events">Explore and sort events <ArrowRight size={15} /></Link></div>
-          <div className="home-events">{popular.map((event) => <EventCard key={event.id} event={event} categories={categories} />)}</div>
-        </div></section>}
-        <section className="home-section">
+        {/* Real events: popular and this week, in one section */}
+        <section className="home-section home-discover" id="popular">
           <div className="site-wrap">
-            <div className="home-events-head">
-              <div>
-                <p className="home-eyebrow">
-                  {isThisWeek ? "This week at San Francisco State" : "Coming up at San Francisco State"}
-                </p>
-                <h2>
-                  {isThisWeek ? "Happening this week" : "Next on campus"}
-                </h2>
-              </div>
-              <Link className="home-link" href={QUICK_LINKS.explore}>
-                See all events <ArrowRight size={15} />
-              </Link>
-            </div>
-
-            {events.length > 0 ? (
-              <div className="home-events">
-                {events.map((event) => (
-                  <EventCard
-                    event={event}
-                    categories={categories}
-                    key={event.id}
+            <div className="home-discover-group">
+                <div className="home-events-head">
+                  <div>
+                    <p className="home-eyebrow">Popular on campus</p>
+                    <h2>What students are saving</h2>
+                    <p className="home-events-sub">Ranked by saves and RSVPs.</p>
+                  </div>
+                  <Link className="home-link" href={QUICK_LINKS.explore}>
+                    See all events <ArrowRight size={15} />
+                  </Link>
+                </div>
+                {popular.length > 0 ? (
+                  <div className="home-events">
+                    {popular.map((event, index) => (
+                      <EventCard key={event.id} event={event} categories={categories} rank={index + 1} />
+                    ))}
+                  </div>
+                ) : (
+                  <HomeEmpty
+                    Icon={Flame}
+                    title="Nothing's trending yet"
+                    text="Events show up here once students start saving and RSVPing. Be one of the first."
+                    href={QUICK_LINKS.explore}
+                    cta="Browse events"
                   />
-                ))}
+                )}
               </div>
-            ) : (
-              <div className="home-empty">
-                <CalendarDays size={28} />
-                <p>No upcoming events yet. Check back soon, or host one.</p>
-                <Link className="home-button ghost" href="/host/events/new">
-                  Host an event
+
+            <div className="home-discover-group">
+              <div className="home-events-head">
+                <div>
+                  <p className="home-eyebrow">
+                    {isThisWeek ? "This week at San Francisco State" : "Coming up at San Francisco State"}
+                  </p>
+                  <h2>{isThisWeek ? "Happening this week" : "Next on campus"}</h2>
+                </div>
+                <Link className="home-link" href={QUICK_LINKS.explore}>
+                  See all events <ArrowRight size={15} />
                 </Link>
               </div>
-            )}
+
+              {events.length > 0 ? (
+                <div className="home-events">
+                  {events.map((event) => (
+                    <EventCard event={event} categories={categories} key={event.id} />
+                  ))}
+                </div>
+              ) : (
+                <HomeEmpty
+                  Icon={CalendarDays}
+                  title={isThisWeek ? "A quiet week on campus" : "No upcoming events yet"}
+                  text="Nothing is scheduled right now. Check back soon, or put something on the calendar yourself."
+                  href="/host/events/new"
+                  cta="Host an event"
+                />
+              )}
+            </div>
 
             {map && <ProjectStats map={map} />}
           </div>
@@ -453,7 +447,9 @@ export default async function Home() {
                 <h2>Running a club or a campus event?</h2>
                 <p>
                   Create a page in minutes, preview it before it goes live,
-                  and see how many students saved or RSVP&apos;d.
+                  see how many students saved or RSVP&apos;d, answer their
+                  messages, and learn who your audience is with anonymous
+                  demographics by academic year and major.
                 </p>
               </div>
               <Link className="home-button light" href="/host/events/new">
@@ -516,13 +512,30 @@ function Feature({ Icon, label, title, text, href, cta, visual, reverse }) {
   );
 }
 
-function EventCard({ event, categories }) {
+// Shown when an event list on the homepage is empty.
+function HomeEmpty({ Icon, title, text, href, cta }) {
+  return (
+    <div className="home-empty">
+      <span className="home-empty-icon" aria-hidden="true">
+        <Icon size={26} />
+      </span>
+      <h3>{title}</h3>
+      <p>{text}</p>
+      <Link className="home-button ghost" href={href}>
+        {cta} <ArrowRight size={15} />
+      </Link>
+    </div>
+  );
+}
+
+function EventCard({ event, categories, rank }) {
   const card = homeEventCard(event, categories);
   const banner = bannerFor(card.category);
   return (
     <Link className="home-event" href={card.href}>
       <div className="home-event-cover" style={bannerStyle(banner)}>
         <banner.Icon size={30} />
+        {rank && <span className="home-event-rank">#{rank}</span>}
       </div>
       <div className="home-event-body">
         <span className="home-event-date">
@@ -613,6 +626,27 @@ function ScheduleVisual() {
           )}
         </div>
       ))}
+    </div>
+  );
+}
+
+function ConnectVisual() {
+  return (
+    <div className="home-panel home-chat">
+      <div className="home-interests">
+        <small>Attending Hack Night</small>
+        <span>Maya · Junior</span>
+        <span>Leo · Computer Science</span>
+      </div>
+      <div className="home-bubble me">Hey! Want to meet up before Hack Night?</div>
+      <div className="home-bubble">
+        <div>
+          Yes! I&apos;ll be outside Thornton Hall at 3:15.
+          <div className="home-chat-event">
+            <Bell size={14} /> Reminder: Hack Night starts at 3:30
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

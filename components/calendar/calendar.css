@@ -58,6 +58,25 @@
 .ga-calendar-swatch.is-rsvp {
   background: var(--brand);
 }
+.ga-calendar-swatch.is-attending {
+  background: var(--brand);
+}
+.ga-calendar-swatch.is-interested {
+  background: var(--accent-soft);
+  border: 1px solid var(--line-strong);
+}
+.ga .ga-calendar-filters label {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+}
+.ga-calendar-saved-mark {
+  display: inline-flex;
+  margin-left: auto;
+  opacity: 0.9;
+}
 
 /* Week grid: a time column and 7 day columns. It shows the full day and
    scrolls inside the frame; the day headers stay pinned at the top. */
@@ -322,3 +341,32 @@
 .ga-calendar-filters legend { font-weight: 700; padding: 0 6px; }
 .ga-calendar-filters label { display: inline-flex; align-items: center; gap: 6px; margin: 0; }
 .ga-calendar-filters input { accent-color: var(--brand); }
+
+/* An event that overlaps a class, shift or other commitment. */
+.ga-calendar-swatch.is-conflict {
+  border: 2px solid #f5c242;
+}
+.ga-calendar-block.has-conflict {
+  outline: 2px solid #f5c242;
+  outline-offset: -1px;
+  z-index: 2;
+}
+
+/* Cancelled events: hidden unless the Cancelled filter is on, then gray,
+   faded and striped, whatever kind of event they were. */
+.ga-calendar-swatch.is-cancelled {
+  background: repeating-linear-gradient(135deg, var(--line) 0 3px, var(--surface) 3px 6px);
+  border: 1px solid var(--line-strong);
+}
+.ga-calendar-block.is-cancelled,
+.ga-calendar-block.is-cancelled:hover {
+  background: repeating-linear-gradient(135deg, var(--line) 0 6px, var(--surface) 6px 12px);
+  border: 1px solid var(--line-strong);
+  color: var(--muted);
+  opacity: 0.8;
+  filter: none;
+}
+.ga-calendar-block.is-cancelled .ga-calendar-tag {
+  color: var(--danger);
+}
+

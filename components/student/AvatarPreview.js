@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import * as THREE from "three";
 
 // Render a small self-contained avatar; dispose GPU resources when colors change.
-export default function AvatarPreview({ skin, hair, shirt, pants, presentation = "Androgynous" }) {
+export default function AvatarPreview({ skin, hair, shirt, pants, presentation = "Androgynous", width = 280, height = 320 }) {
   const container = useRef(null);
   useEffect(() => {
     const node = container.current;
@@ -20,8 +20,8 @@ export default function AvatarPreview({ skin, hair, shirt, pants, presentation =
       return () => { node.textContent = ""; };
     }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.setSize(280, 320);
-    camera.aspect = 280 / 320;
+    renderer.setSize(width, height);
+    camera.aspect = width / height;
     camera.updateProjectionMatrix();
     node.appendChild(renderer.domElement);
     renderer.domElement.style.touchAction = "none";
@@ -67,6 +67,6 @@ export default function AvatarPreview({ skin, hair, shirt, pants, presentation =
       materials.forEach((material) => material.dispose());
       renderer.dispose(); node.removeChild(renderer.domElement);
     };
-  }, [skin, hair, shirt, pants, presentation]);
+  }, [skin, hair, shirt, pants, presentation, width, height]);
   return <div className="avatar-preview" ref={container} role="img" aria-label="3D avatar color preview" />;
 }

@@ -16,9 +16,9 @@ import { CalendarDays, MoreHorizontal, Plus, Trash2, Users, X, Ban } from "lucid
  * @param {*} props.initialEvents - Initial organizer event records.
  * @returns {React.ReactElement} Rendered component tree.
  */
-export default function EventTable({ initialEvents }) {
+export default function EventTable({ initialEvents, initialTab = "Published" }) {
   const [events, setEvents] = useState(initialEvents),
-    [tab, setTab] = useState("Published"),
+    [tab, setTab] = useState(initialTab),
     [menu, setMenu] = useState(null),
     [deleting, setDeleting] = useState(null),
     [cancelling, setCancelling] = useState(null),
@@ -133,7 +133,7 @@ export default function EventTable({ initialEvents }) {
 
   return (
     <>
-      <div className="ga-tabs" role="tablist" aria-label="Event status">
+      <div className="ga-tabs" role="tablist" aria-label="Event status" id="your-events">
         {["Published", "Drafts", "Past", "Cancelled"].map((t) => (
           <button
             key={t}

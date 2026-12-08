@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { options } from "@/lib/events/page-data";
 import EventDetails from "@/components/gatoraid/EventDetails";
+import { eventPhase } from "@/lib/events/details";
 import { loadHostNames, loadRoomScans } from "@/lib/map/page-data";
 import { buildLocationLookup, placeForLocation } from "@/lib/map/events";
 import { toCampusPlaces } from "@/lib/map/places";
@@ -61,10 +62,12 @@ export default async function Page({ params, searchParams }) {
       coverUrl={coverUrl}
       hostName={hostNames.get(event.host_id)}
       isHost={Boolean(user) && user.id === event.host_id}
+      signedIn={Boolean(user)}
       rooms={rooms}
       places={places}
       from={from}
       past={canMarkAttended(event)}
+      phase={eventPhase(event)}
     />
   );
 }

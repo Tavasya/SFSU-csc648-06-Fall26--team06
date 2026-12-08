@@ -25,7 +25,7 @@ test("room audience uses the privacy-aware directory and always supplies default
   const { body } = await response.json();
   assert.equal(body.rsvps[0].id, "visible");
   assert.equal(body.hostData.customization.gender, "M");
-  assert.equal(body.rsvps[0].customization.outfitColor, "Purple");
+  assert.equal(body.rsvps[0].customization.outfitColor, "#7858ba");
   assert.ok(db.calls.some((call) => call.rpc === "event_attendees"));
   assert.ok(!db.calls.some((call) => call.table === "event_rsvps"));
 });

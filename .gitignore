@@ -25,6 +25,8 @@
 
 # misc
 .DS_Store
+# ids of demo preview drafts (scripts/demo/refresh-demo-events.mjs)
+/.demo-preview.json
 *.pem
 
 # debug

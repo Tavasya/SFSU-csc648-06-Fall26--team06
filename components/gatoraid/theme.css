@@ -273,3 +273,8 @@ body {
 [data-theme="dark"] .message-bubble--outgoing {
   border-color: #A68AE6;
 }
+/* Messages: time with Delivered / Read receipts, and unread counts in the inbox. */
+.message-meta { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin-top: 4px; font-size: 11px; opacity: 0.85; }
+.message-receipt { display: inline-flex; align-items: center; gap: 3px; font-weight: 600; }
+.message-receipt.is-read { opacity: 1; }
+.message-unread-badge { display: inline-grid; place-items: center; flex-shrink: 0; min-width: 22px; height: 22px; padding: 0 7px; border-radius: 999px; background: #65449b; color: #fff; font-size: 12px; font-weight: 700; line-height: 1; }

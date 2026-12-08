@@ -135,6 +135,15 @@ test("loadHostNames maps host ids to names, skipping the query when there are no
   assert.equal((await mapData.loadHostNames(db, [{}])).size, 0);
 });
 
+test("loadHostNames prefers an organizer's public profile name over the legacy hosts name", async () => {
+  const db = createDb({
+    tables: { hosts: [{ user_id: "legacy", display_name: "Robotics Club" }, { user_id: "public", display_name: "Old name" }] },
+    rpc: { organizer_profile: ({ p_user }) => [{ display_name: { public: "Maya Lopez", private: null, legacy: null }[p_user] ?? null }] },
+  });
+  const names = await mapData.loadHostNames(db, [{ host_id: "public" }, { host_id: "private" }, { host_id: "legacy" }]);
+  assert.deepEqual(Object.fromEntries(names), { public: "Maya Lopez", legacy: "Robotics Club" });
+});
+
 test("R7.4 GET /api/rooms/[id]/info describes a scanned room", async () => {
   campus();
   const res = await roomInfo.GET(null, params({ roomId: "r1" }));
