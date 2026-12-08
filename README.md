@@ -6,6 +6,10 @@
 
 **Course:** CSC 648/848 Software Engineering · Section 6 · Team 6 · Fall 2026
 
+**Final demo slides:** [GatorAid Demo (PDF)](milestones/m5/GatorAid%20Demo.pdf) · **M5 report:** [PDF](milestones/m5/CSC%20648-848%20M5%20Section%206%20Team%206.pdf)
+
+![A student searches Explore for "showcase", opens the GDC End-Of-Semester Showcase, saves it and RSVPs Attending, then opens the SCI 213 3D scan, where attendees appear as avatars](docs/images/gatoraid-explore-rsvp.gif)
+
 ---
 
 ## Contents
@@ -73,7 +77,7 @@ Those spaces are also social: students who opt in appear as their customizable 3
 | --- | --- |
 | **Discord** | Primary platform for project updates, technical support, study resources and assignment information. |
 | **When2Meet** | Coordinate additional meetings based on team availability. |
-| **Soft-Fixed Meeting** | Fridays at 7:00 PM. |
+| **Soft-Fixed Meeting** | Sundays at 7:00 PM. |
 | **Meeting Format** | Virtual meetings. |
 
 ## Milestones
@@ -85,7 +89,7 @@ Those spaces are also social: students who opt in appear as their customizable 3
 | **M2** | Oct 20, 2026 | [M2 report](milestones/m2/CSC%20648-848%20M2%20Section%206%20Team%206.docx) | Data definitions v2, prioritized requirements, UI mockups and storyboards, high-level architecture and database design, the first end-to-end features (host events, interests, saving, RSVP), 2D interactive map, Explore Events page, For You page, and 3D scans. |
 | **M3** | Nov 4, 2026 | [M3 report](milestones/m3/CSC%20648-848%20M3%20Section%206%20Team%206.docx) | Vertical prototype demo: every feature runs UI → API → Supabase with RLS. Added more 3D rooms, AI Schedule Scanner, Calendar, schedule-aware recommendations, and the Allison chatbot, plus an action plan from instructor feedback. |
 | **M4** | Nov 22, 2026 | [M4 report](milestones/m4/CSC648-848%20Section%206%20Milestone4%20Team%206.pdf) | Testing & QA: 228 unit tests with CI, integration testing with GitHub Issues, coding style, and generated API documentation. |
-| **M5** | — | *Coming soon* | Final product and demo. |
+| **M5** | Dec 8, 2026 | [M5 report](milestones/m5/CSC%20648-848%20M5%20Section%206%20Team%206.pdf) · [Demo slides](milestones/m5/GatorAid%20Demo.pdf) | Final product and demo: 44 of 45 P1 features implemented, 293 unit tests covering all 45 P1 requirements ([P1 table](milestones/m5/M5-unit-tests-P1.md), [all features](milestones/m5/M5-unit-tests-all-features.md)), and the final demo slides. |
 
 ---
 
@@ -96,17 +100,17 @@ Those spaces are also social: students who opt in appear as their customizable 3
 | Feature | What it does |
 | --- | --- |
 | **Homepage** | What GatorAid is for, **Popular on campus** (ranked by saves and RSVPs) and **Happening this week** (or the next upcoming events if the week is empty), a campus map preview, a 3D room preview and live project stats. Empty sections show a friendly message instead of disappearing. |
-| **Explore events** | Browse every published upcoming event. Search and filter by date, category, location and accessibility. Sort by best match, soonest, latest, most popular, A–Z, free first or newest, and switch between grid and list view. |
-| **Event details** | Date, time, location, capacity, spots left, accessibility, contact and description, with a mini map, a link into the 3D room when one exists, and the organizer's name when their profile is public. |
+| **Explore events** | Browse every published upcoming event. Search by title, description, building, category or organizer, and filter by date, category, location, accessibility and cost (free or paid). Sort by best match, soonest, latest, most popular, A–Z or newest, and switch between grid and list view. |
+| **Event details** | Date, time, location, capacity, spots left, accessibility, contact and description, with a mini map, a link into the 3D room when one exists, and the organizer's name when their profile is public. A status line says whether the event is **Upcoming**, **Happening now** or **Completed**, and cancelled events show a cancellation notice with the host's message instead. |
 | **Save & RSVP** | Save events for later and RSVP as Going, Interested or Not going. These are independent of each other. Full events refuse new "Going" RSVPs, and hosts can't RSVP to their own events. After an event, students can mark it as attended. |
 | **Your plans** | Tabs for Going, Interested and Not going (upcoming events only), Saved, Attended (past events) and RSVP history (past or cancelled RSVPs). Events you host are left out. Soonest upcoming events first, then past events. Grid or list view. |
 | **Interests & For You** | Pick the categories you care about. For You ranks matching events, shows a match percentage and why each one was recommended, and labels each event "Fits your schedule" (green) or "Doesn't fit your schedule" (red). |
-| **AI Schedule Scanner** | Upload a photo or PDF of your schedule. Gemini extracts it into classes, work shifts, practices or other commitments. You review and confirm, and it's saved to your account. |
+| **AI Schedule Scanner** | Upload a photo or screenshot of your schedule (PNG, JPG or WebP, up to 5 MB). Gemini extracts it into classes, work shifts, practices or other commitments. You review and confirm, and it's saved to your account. |
 | **Schedule-aware events** | "Fits my schedule" filter, conflict labels on events (including events that run past midnight), and a reminder before you RSVP to something that overlaps a commitment. |
-| **Your calendar** | A week view of your events and commitments. Filter by Attending, Interested and Saved. Saved events you also RSVP'd to keep a bookmark marker, and events that overlap a commitment are outlined in yellow. |
+| **Your calendar** | A week view of your events and commitments. Filter by Attending, Interested, Saved and Cancelled. Cancelled events are hidden by default and, when shown, appear gray and striped. Saved events you also RSVP'd to keep a bookmark marker, and events that overlap a commitment are outlined in yellow. Each style is in the legend. |
 | **Allison (AI assistant)** | Ask about campus events, locations and how to use GatorAid. Answers come from live GatorAid data and link to real events. Allison can also summarize or compare events. |
 | **Campus map** | A to-scale 2D SFSU map built from OpenStreetMap data. Buildings with upcoming events are highlighted, and you can filter events by time and category, then save or RSVP from the map. |
-| **3D room exploration** | Rooms scanned with Scaniverse open in the browser as a Unity WebGL scene or a Gaussian-splat preview, reached from the map or an event page. |
+| **3D room exploration** | Rooms scanned with Scaniverse open in the browser as a Unity WebGL scene, reached from the map or an event page. |
 | **Email notifications** | Optional emails when a saved or RSVP'd event is cancelled or updated, and reminders before it starts. Each type can be turned off in your profile. |
 | **Profile** | Name, academic year, major and optional gender, interests, privacy and notification settings, and appearance, with a sticky save bar. |
 | **Dark mode & accessibility** | Light and dark themes, keyboard-friendly navigation, and dedicated Accessibility, Privacy and FAQ pages. |
@@ -115,8 +119,8 @@ Those spaces are also social: students who opt in appear as their customizable 3
 
 | Feature | What it does |
 | --- | --- |
-| **Customizable 3D avatars** | Choose a body shape, skin tone, hair color, top color and pants color (12-color palettes) on your profile, with a live 3D preview you can rotate. |
-| **Avatars in room previews** | In a venue's 3D splat preview, attendees who opted in appear as their avatars, so you can see who's coming. |
+| **Customizable 3D avatars** | Choose a body shape, skin tone, hair color, top color and pants color (up to 12 colors each) on your profile, with a live 3D preview you can rotate. |
+| **Avatars in 3D rooms** | In a venue's 3D room (Unity), students RSVP'd Going appear as their avatars, so you can see who's coming. Selecting an avatar opens that person's profile, within their privacy settings. |
 | **Profile sharing** | Off by default. When on, your name, academic year and major appear on your organizer profile and to organizers and other opted-in attendees. Your avatar is always visible, and your email is never shared. |
 | **Attendee connections** | Off by default. When on and you RSVP Going, other opted-in attendees of the same event can find your profile and message you. |
 | **Organizer profiles** | Each event links to its organizer's profile: their avatar, details (if shared) and upcoming events as clickable cards. |
@@ -126,9 +130,9 @@ Those spaces are also social: students who opt in appear as their customizable 3
 
 | Feature | What it does |
 | --- | --- |
-| **Create events** | Title, description, date/time, campus building and room (76 SFSU locations with room suggestions), categories, capacity, accessibility, contact info and a cover image. |
+| **Create events** | Title, description, date/time, campus building and room (76 SFSU locations with room suggestions, and a search box that narrows the location list), categories, capacity, admission (free or paid), accessibility, contact info and a cover image. |
 | **Draft → preview → publish** | Events start as private drafts. Hosts preview them exactly as students will see them, then publish. |
-| **Edit, cancel & delete** | Hosts can only change their own events. |
+| **Edit, cancel & delete** | Hosts can edit and cancel only their own events. Drafts can also be deleted; published events are cancelled instead, so students who saved or RSVP'd keep a record. |
 | **Your events dashboard** | Each event's status plus RSVP and save counts. The Upcoming, Drafts and RSVPs cards are clickable, and the dashboard also summarizes your own plans as a student. |
 | **Who's attending** | Students RSVP'd Going to each of your published events, grouped by month into upcoming and past. Select a student to see their avatar and shared details. Interested RSVPs and saves stay private: hosts only see who is attending. |
 | **Attendee demographics** | Bar charts of academic year and major across your active events, and per event on its attendees page. Only students with public profiles are included, and the card notes how many attending students keep theirs private. Counts only, never names. |
@@ -160,6 +164,7 @@ The full UI design for every feature above, including the 3D avatar and messagin
 | Design | **Figma** (wireframes, mockups, prototype, user flows) |
 | Hosting | **Vercel** (production + preview deployments) |
 | Tests & lint | Node's built-in test runner (`node --test`), ESLint 9 |
+| CI & automation | **GitHub Actions** (unit tests with coverage, lint, Supabase keep-alive and demo events) |
 
 ---
 
@@ -169,7 +174,7 @@ The full UI design for every feature above, including the 3D avatar and messagin
 flowchart LR
   subgraph Browser
     UI["React pages & components"]
-    U3D["Unity WebGL<br/>3D rooms"]
+    U3D["Unity WebGL<br/>3D rooms (.glb)"]
   end
   subgraph Vercel["Next.js on Vercel"]
     PX["proxy.js<br/>refreshes Supabase session"]
@@ -183,6 +188,11 @@ flowchart LR
     ST["Storage<br/>cover images · 3D models"]
   end
   GEM["Gemini API"]
+  MAIL["Gmail SMTP<br/>(Nodemailer)"]
+  subgraph GH["GitHub Actions"]
+    CI["Unit tests + lint<br/>on every push and PR"]
+    KA["Keep-alive +<br/>weekly demo events"]
+  end
 
   UI --> PX --> SC
   UI -- fetch --> API
@@ -192,7 +202,9 @@ flowchart LR
   SC & API --> DB
   API --> ST
   API -- assistant / schedule scan --> GEM
-  U3D -- model URL --> API
+  U3D -- 3D model --> API
+  API -- notification emails --> MAIL
+  KA --> DB
 ```
 
 **How a request flows:**
@@ -202,6 +214,8 @@ flowchart LR
 3. **Route handlers write data.** Mutations go through `app/api/**`: they validate input (`lib/*`), check that the request is same-origin, and derive the user from the session (never from the request body).
 4. **Rules are enforced twice.** Capacity limits, "no RSVP to your own event" and "only published events are public" are enforced in the API *and* in the database (triggers and RLS).
 5. **Gemini is called only from the server.** API keys never reach the browser.
+6. **3D rooms load on demand.** Nothing 3D downloads until the student opens a room; Unity then gets the `.glb` scan through `/api/rooms/[roomId]/3d-model`.
+7. **Email and automation run outside page requests.** `/api/notifications/process` sends reminder emails through Gmail SMTP when it is called. GitHub Actions runs the unit tests and lint on every push and PR, and a scheduled workflow keeps Supabase awake and refreshes the weekly demo events.
 
 ---
 
@@ -242,14 +256,20 @@ components/                     ── Reusable UI
 lib/                            ── Shared logic (used by pages and the API, unit-tested)
 │
 ├── supabase/                   Server and browser Supabase clients
-├── events/                     Validation, sorting, attendance, accessibility
-└── schedule/  calendar/  student/  map/  rooms/  assistant/
+├── events/                     Validation, sorting, search, status, attendance, accessibility
+├── schedule/  calendar/  student/  map/  rooms/  assistant/
+├── auth/  password/            Sign-up, sign-in and password rules
+├── messages/  notifications/  email/   Messaging receipts and notification emails
+└── home/  demo/                Homepage sections, weekly demo events
 
 ────────────────────────────────────────────────────────────────────────
 
 supabase/migrations/            SQL migrations, applied in timestamp order
 public/unity/                   Unity WebGL build for 3D rooms
 scripts/map/                    Generate campus map data from OpenStreetMap
+scripts/demo/                   Keep Supabase active and refresh weekly demo events
+scripts/notification/           Run the notification email worker locally
+.github/workflows/              CI (unit tests, lint) and the keep-alive workflow
 tests/                          Node test suites (*.test.mjs)
 docs/                           Feature docs: host events, student features, map, calendar
 milestones/                     Milestone reports (M0–M5)
@@ -282,7 +302,8 @@ proxy.js                        Refreshes the Supabase session for pages and API
 | `/events/[eventId]/connections` · `/events/[eventId]/members/[userId]` | Opted-in attendees of an event · one attendee's profile |
 | `/messages` | Messages inbox |
 | `/profile` | Profile, avatar, privacy and notifications |
-| `/rooms/[roomId]/splat` | 3D splat room preview with attendee avatars |
+| `/rooms/[roomId]/splat` | Viewer for Gaussian-splat (`.spz`) scans, used only while testing; no current room uses it |
+| `/rooms/[roomId]/embed` | 3D room viewer without the site layout, for embedding |
 | `/host/events/new` · `/host/events/[id]/edit` · `/host/events/[id]/preview` | Create · edit · preview an event |
 | `/login` · `/forgot-password` · `/reset-password` | Sign in, create account, reset password |
 | `/about` · `/about-gatoraid` · `/faq` · `/accessibility` · `/privacy` | Team, mission and info pages |
@@ -298,7 +319,7 @@ All mutations require a signed-in session and a same-origin request. JSON in, JS
 | `/api/events/for-you` | GET | Recommendations with reasons |
 | `/api/events/[eventId]/saved` | GET, PUT, DELETE | Save / unsave |
 | `/api/events/[eventId]/rsvps/me` | GET, PUT | Your RSVP status |
-| `/api/events/[eventId]/attendance` | GET, PUT | Mark a past event as attended |
+| `/api/events/[eventId]/attendance` | GET, PUT, DELETE | Mark (or unmark) a past event as attended |
 | `/api/events/[eventId]/attendees` | GET | Opted-in attendees of an event you're attending |
 | `/api/users/me/profile` | GET, PUT | Your profile, avatar, privacy and notification settings |
 | `/api/users/me/attended-events` | GET | Events you marked as attended |
@@ -308,7 +329,7 @@ All mutations require a signed-in session and a same-origin request. JSON in, JS
 | `/api/users/me/interests` | GET, PUT | Your interests |
 | `/api/users/me/saved-events` · `/api/users/me/rsvps` | GET | Your saved events · your RSVPs |
 | `/api/users/me/schedule` | GET, PUT | Your saved commitments |
-| `/api/users/me/schedule/scan` | POST | Extract a schedule from an image/PDF (Gemini) |
+| `/api/users/me/schedule/scan` | POST | Extract a schedule from an image (PNG, JPG or WebP) with Gemini |
 | `/api/host/events` | GET, POST | Your hosted events · create a draft |
 | `/api/host/events/[eventId]` | GET, PATCH, DELETE | Edit or delete your event |
 | `/api/host/events/[eventId]/publish` | POST | Publish a draft |
@@ -316,6 +337,7 @@ All mutations require a signed-in session and a same-origin request. JSON in, JS
 | `/api/notifications/process` | POST | Send queued notification emails (needs `CRON_SECRET`) |
 | `/api/locations` · `/api/locations/[id]` · `/api/locations/[id]/events` | GET | Campus locations and their events |
 | `/api/rooms/[roomId]/info` · `/api/rooms/[roomId]/3d-model` | GET | 3D room details and model URL |
+| `/api/rooms/[roomId]/[eventId]` | GET | Attendees (and their avatar colors) to place in an event's 3D room |
 | `/api/assistant` | POST | Ask Allison |
 
 More detail: [docs/host-events.md](docs/host-events.md), [docs/student-features.md](docs/student-features.md), [docs/user-profile.md](docs/user-profile.md), [docs/campus-map.md](docs/campus-map.md), [docs/calendar.md](docs/calendar.md), [docs/notification-email-worker.md](docs/notification-email-worker.md).
@@ -353,7 +375,7 @@ PostgreSQL on Supabase. Every change is a migration in [`supabase/migrations/`](
 | `student_class_schedules` | Saved commitments (class, work, practice, other) |
 | `student_profiles` | Name, academic year, major, gender, avatar, privacy and notification settings |
 | `attended_events` | Events a student marked as attended |
-| `conversations` · `messages` | Private conversations and messages, with delivered and read times |
+| `conversations` · `messages` · `message_read_receipts` | Private conversations, their messages, and when each message was read |
 | `notification_queue` | Emails waiting to be sent by the notification worker |
 
 **Row-Level Security** is on for every table. Published events are public, drafts are visible only to their host, and personal tables (`saved_events`, `event_rsvps`, preferences, schedules, profiles) are readable and writable only by their owner. Conversations are visible only to their participants.
@@ -404,13 +426,13 @@ Never commit `.env.local` or paste keys into issues, PRs or chat.
 
 ## Testing
 
-Testing and code quality for GatorAid were completed in **Milestone 4**. Full details, test tables and results are in the [M4 report](milestones/m4/CSC648-848%20Section%206%20Milestone4%20Team%206.pdf).
+Testing and code quality were set up in **Milestone 4** ([M4 report](milestones/m4/CSC648-848%20Section%206%20Milestone4%20Team%206.pdf)) and kept up to date through the final product (M5).
 
 | Area | What we did | Where |
 | --- | --- | --- |
-| **Unit testing** | 228 tests covering all 10 Priority-1 feature groups (45 P1 requirements), plus email notifications | [`tests/`](tests) |
-| **Coverage** | Functions ~97%, statements (lines) ~99%, branches ~91% | `npm run test:coverage` |
-| **Continuous integration** | GitHub Actions runs every test with coverage on each pull request and push to `develop` / `main` | [`.github/workflows/unit-tests.yml`](.github/workflows/unit-tests.yml) |
+| **Unit testing** | 293 tests in 33 files, all passing. They cover all 10 Priority-1 feature groups (45 of 45 P1 requirements) and 77 of 85 requirements overall | [`tests/`](tests), [M5 traceability tables](#m5-unit-test-traceability) |
+| **Coverage** | Functions 97.27%, lines 98.72%, branches 91.36% | `npm run test:coverage` |
+| **Continuous integration** | GitHub Actions runs every test with coverage, and ESLint, on each pull request and push to `develop` / `main` | [`.github/workflows/unit-tests.yml`](.github/workflows/unit-tests.yml) |
 | **Integration testing** | End-to-end test cases for the P1 features, run in the browser; failures logged and fixed through GitHub Issues | [M4 report](milestones/m4/CSC648-848%20Section%206%20Milestone4%20Team%206.pdf), [Issues](https://github.com/Tavasya/SFSU-csc648-06-Fall26--team06/issues?q=is%3Aissue) |
 | **Coding style** | Next.js ESLint rules (`eslint-config-next`), enforced with `npm run lint` | [`eslint.config.mjs`](eslint.config.mjs) |
 | **Documentation** | JSDoc comments on public functions and components, generated into an HTML reference | [`docs/api-documentation.md`](docs/api-documentation.md), [M4 HTML docs](milestones/m4/m4-documentation/api/index.html) |
@@ -419,10 +441,11 @@ Additional coverage includes:
 
 - event validation, sorting and engagement counts
 - student APIs, using an in-memory Supabase mock (saves, RSVPs, capacity, self-RSVP guard)
-- calendar and schedule logic (filters, overlaps, overnight conflicts)
+- calendar and schedule logic (filters, cancelled events, overlaps, overnight conflicts across daylight saving)
 - Your plans tabs, message receipts and organizer names
 - map data and room models
 - the assistant's query parsing
+- messaging, notification emails and the weekly demo events
 - same-origin checks
 
 ### Unit tests
@@ -430,7 +453,7 @@ Additional coverage includes:
 Unit tests use **Node's built-in test runner** (`node:test`) with `node:assert`, so there are no extra test dependencies. They test the shared logic in `lib/`, the API route handlers in `app/api/`, and the session proxy (`proxy.js`).
 
 - **Offline by design:** [`tests/helpers/harness.mjs`](tests/helpers/harness.mjs) replaces Supabase, Gemini and Next.js with in-memory fakes, so tests never touch real data or API keys.
-- **What they cover:** home dashboard, event search and filters, event details and status, event management (create, validate, edit, publish, cancel, analytics), saved events, RSVPs and recommendations, the 2D campus map (including pan and zoom), 3D rooms, the AI assistant (Allison), the AI schedule scanner, and authentication.
+- **What they cover:** home dashboard, event search and filters (including organizer and cost), event details and status, event management (create, validate, edit, publish, cancel, analytics), saved events, RSVPs and recommendations, the 2D campus map (including pan and zoom), 3D rooms, the AI assistant (Allison), the AI schedule scanner, and authentication.
 - **Coverage gate:** `npm run test:coverage` fails if function coverage drops below 90% or line coverage below 50%. CI uses the same command.
 
 ```bash
@@ -438,9 +461,23 @@ npm test                # run all unit tests
 npm run test:coverage   # tests + coverage report (same as CI)
 ```
 
+#### M5 unit test traceability
+
+These tables map each requirement to the test files and test names that verify it, with the test and coverage numbers at M5:
+
+- [P1 requirements](milestones/m5/M5-unit-tests-P1.md): all 45 Priority 1 requirements
+- [All requirements](milestones/m5/M5-unit-tests-all-features.md): P1, P2 and P3
+
 ### Continuous integration
 
-Every pull request into `develop` or `main`, and every push to them, runs the **Unit tests** workflow: `npm ci` → `npm run test:coverage`. The result shows as a ✅ / ❌ check on the pull request, and each run's summary page lists the pass/fail counts and the coverage table. See the [Actions tab](https://github.com/Tavasya/SFSU-csc648-06-Fall26--team06/actions).
+Every pull request into `develop` or `main`, and every push to them, runs the **Unit tests** workflow with two jobs:
+
+- **node --test with coverage:** `npm ci` → `npm run test:coverage`. Fails if a test fails or coverage drops below the gate.
+- **Lint:** `npm ci` → `npm run lint`. Fails on ESLint errors.
+
+Each job shows as a ✅ / ❌ check on the pull request, and each run's summary page lists the pass/fail counts and the coverage table. If a newer push arrives while tests are still running, the older run is cancelled and only the newest code is tested. See the [Actions tab](https://github.com/Tavasya/SFSU-csc648-06-Fall26--team06/actions).
+
+A second workflow, **Supabase keep-alive and demo events** ([`.github/workflows/supabase-keepalive.yml`](.github/workflows/supabase-keepalive.yml)), is described under [Deployment](#deployment).
 
 ### Integration testing and bug tracking
 
@@ -450,7 +487,7 @@ Database rules (RLS, triggers) are also checked manually with two test accounts,
 
 ### Coding style
 
-- **Linting:** ESLint 9 with Next.js's recommended rules (`eslint-config-next/core-web-vitals`). Run `npm run lint`.
+- **Linting:** ESLint 9 with Next.js's recommended rules (`eslint-config-next/core-web-vitals`). Run `npm run lint`. CI runs it on every pull request.
 - **Conventions:** JavaScript ES modules, 2-space indentation, double quotes and semicolons; `camelCase` for variables and functions, `PascalCase` for React components, `UPPER_SNAKE_CASE` for constants, and kebab-case for `lib/` file names.
 - **Comments:** modules start with a short `PURPOSE:` header, and public functions use JSDoc (`/** ... */`).
 
@@ -473,14 +510,14 @@ feature/<name>  ──PR──▶  develop  ──PR──▶  main  ──▶  
 
 - **`main`** is production and is always deployable. It's only updated by merging `develop`.
 - **`develop`** is the integration branch. All feature PRs target it.
-- **Feature branches** are named `feature/<short-description>` (e.g. `feature/ui-refresh`) and branched from the latest `develop`.
+- **Branches** are branched from the latest `develop` and named by purpose: `feature/<short-description>` (e.g. `feature/ui-refresh`), `fix/…` for bug fixes, `chore/…` for tooling, and `docs/…` for documentation.
 - **Pull requests:**
   - Write a clear title and description: what changed, how to test it, and any migrations to apply.
-  - At least one teammate reviews. The GitHub Master merges.
+  - At least one teammate reviews, and both CI checks (tests and lint) must pass. The GitHub Master merges.
   - Run `npm test` and `npm run lint` before opening the PR.
   - Keep PRs focused, and sync with `develop` (merge or rebase) to resolve conflicts before review.
 - **Commits** are small, with imperative messages ("Add RSVP capacity check").
-- **Secrets** stay in `.env.local` and Vercel, never in git.
+- **Secrets** stay in `.env.local`, Vercel and GitHub Actions secrets, never in git.
 
 ---
 
@@ -492,6 +529,18 @@ feature/<name>  ──PR──▶  develop  ──PR──▶  main  ──▶  
 - Environment variables (Supabase URL and keys, Gemini key, email worker settings) are set in Vercel → Project Settings → Environment Variables for both Production and Preview.
 - Database migrations are **not** run by the deploy. Apply them in Supabase (see [Database](#database)) *before* merging code that depends on them.
 - Unity WebGL builds are served as static files from `public/unity/`. Large 3D models are stored in Supabase Storage.
+
+### Keep-alive and demo events
+
+Supabase pauses free projects after a week without activity, and events disappear from the site once they end. The **Supabase keep-alive and demo events** workflow ([`.github/workflows/supabase-keepalive.yml`](.github/workflows/supabase-keepalive.yml)) handles both:
+
+- **When:** every 3 days (the 1st, 4th, 7th … of the month at 15:17 UTC), or by hand from the Actions tab (with an optional dry run).
+- **Keep-alive:** a small read from Supabase counts as activity.
+- **Demo events:** 105 weekly events across the team's host accounts, categories, buildings (many with 3D scans) and accessibility options ([`lib/demo/catalog.js`](lib/demo/catalog.js)). Each event that has no upcoming date gets its next weekly date in Pacific time, so the site always shows the coming week. If a host account no longer exists, its events move to the other hosts.
+- **Stays enabled:** the last step re-enables the workflow, since GitHub turns off scheduled workflows after 60 days without commits.
+- **Secrets:** `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` and `DEMO_HOSTS` (the host emails, one per line) in GitHub → Settings → Secrets and variables → Actions.
+
+Run it locally with `node scripts/demo/refresh-demo-events.mjs --dry-run` (see the options at the top of [the script](scripts/demo/refresh-demo-events.mjs)).
 
 ---
 

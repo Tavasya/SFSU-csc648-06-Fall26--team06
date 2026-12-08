@@ -42,13 +42,13 @@ const STORAGE_PREFIX = "gatoraid-allison-chat:";
 const MAX_SAVED_MESSAGES = 40;
 
 // General starting points: dates, categories, cost, a building, comparing two
-// events and summaries. Creative Arts has the Art Gallery 3D scan, so its events show a 3D preview.
+// events and summaries. The Science building has 3D room scans, so its events show a 3D preview.
 const SUGGESTIONS = [
   { icon: CalendarDays, text: "What's happening on campus today?", hint: "Today" },
   { icon: Sunset, text: "Evening events tomorrow", hint: "Time of day" },
   { icon: DollarSign, text: "Free events this week", hint: "Cost" },
   { icon: LayoutGrid, text: "Career events next week", hint: "Category" },
-  { icon: Box, text: "What events are happening at the Creative Arts building?", hint: "Building · 3D art gallery preview" },
+  { icon: Box, text: "What events are happening in the Science building?", hint: "Building · 3D room preview" },
   { icon: Sparkles, text: "Summarize this week's arts events", hint: "Summary" },
 ];
 
